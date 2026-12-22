@@ -27,6 +27,9 @@
     </a>
     <div class="topbar-right">
       <span class="edition"><span class="status-dot"></span> YOUR YEAR, YOUR DIRECTION</span>
+      <button class="icon-button" id="download-wallpaper-button" type="button" title="Download a phone wallpaper" aria-label="Download a phone wallpaper">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M9 5.5h6M10 18.5h4"/></svg>
+      </button>
       <button class="icon-button" id="export-button" type="button" title="Download your board data" aria-label="Download your board data">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
       </button>
@@ -111,6 +114,15 @@
       <input id="edit-affirmation" name="affirmation" maxlength="100" required>
       <label for="edit-action">One next step</label>
       <input id="edit-action" name="action" maxlength="120" required>
+      <div class="image-editor">
+        <img id="edit-image-preview" src="" alt="Preview of the selected vision card photo">
+        <div class="image-editor-controls">
+          <label for="edit-image">Card photo</label>
+          <input id="edit-image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+          <p>Choose a JPG, PNG, or WebP photo. It will be resized before it is saved in this browser.</p>
+          <button class="small-control reset-image-button" id="reset-image-button" type="button">Use original photo</button>
+        </div>
+      </div>
       <div class="dialog-actions">
         <button class="text-button" type="button" id="cancel-edit">Cancel</button>
         <button class="primary-button" type="submit">Save changes <span aria-hidden="true">↗</span></button>

@@ -227,33 +227,111 @@ function openEditor(id) {
   document.querySelector("#edit-scene").value = goal.scene;
   document.querySelector("#edit-affirmation").value = goal.affirmation;
   document.querySelector("#edit-action").value = goal.action;
+  const imageInput = document.querySelector("#edit-image");
+  const imagePreview = document.querySelector("#edit-image-preview");
+  if (imagePreview.dataset.previewUrl) URL.revokeObjectURL(imagePreview.dataset.previewUrl);
+  imagePreview.dataset.previewUrl = "";
+  imagePreview.dataset.reset = "false";
+  imagePreview.src = goal.image;
+  imageInput.value = "";
   dialog.showModal();
 }
 
 function closeEditor() {
   if (dialog.open) dialog.close();
+  const imagePreview = document.querySelector("#edit-image-preview");
+  if (imagePreview && imagePreview.dataset.previewUrl) {
+    URL.revokeObjectURL(imagePreview.dataset.previewUrl);
+    imagePreview.dataset.previewUrl = "";
+  }
 }
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const id = document.querySelector("#edit-id").value;
-  goals = goals.map((goal) => goal.id === id ? {
-    ...goal,
-    title: document.querySelector("#edit-title").value.trim(),
-    scene: document.querySelector("#edit-scene").value.trim(),
-    affirmation: document.querySelector("#edit-affirmation").value.trim(),
-    action: document.querySelector("#edit-action").value.trim()
-  } : goal);
-  saveGoals();
-  renderBoard();
-  closeEditor();
-  showToast("Your vision has been updated.");
+  const currentGoal = goals.find((goal) => goal.id === id);
+  if (!currentGoal) return;
+
+  const saveButton = form.querySelector('button[type="submit"]');
+  const imageInput = document.querySelector("#edit-image");
+  const imagePreview = document.querySelector("#edit-image-preview");
+  const selectedFile = imageInput.files && imageInput.files[0];
+  let updatedImage = currentGoal.image;
+  let updatedImageAlt = currentGoal.imageAlt;
+
+  saveButton.disabled = true;
+  try {
+    if (selectedFile) {
+      if (!selectedFile.type.startsWith("image/")) {
+        throw new Error("Please choose a valid image file.");
+      }
+      if (selectedFile.size > 12 * 1024 * 1024) {
+        throw new Error("Please choose an image smaller than 12 MB.");
+      }
+      updatedImage = await compressImageFile(selectedFile);
+      updatedImageAlt = `Custom photo: ${selectedFile.name}`;
+    } else if (imagePreview.dataset.reset === "true") {
+      const originalGoal = starterGoals.find((goal) => goal.id === id);
+      if (originalGoal) {
+        updatedImage = originalGoal.image;
+        updatedImageAlt = originalGoal.imageAlt;
+      }
+    }
+
+    goals = goals.map((goal) => goal.id === id ? {
+      ...goal,
+      title: document.querySelector("#edit-title").value.trim(),
+      scene: document.querySelector("#edit-scene").value.trim(),
+      affirmation: document.querySelector("#edit-affirmation").value.trim(),
+      action: document.querySelector("#edit-action").value.trim(),
+      image: updatedImage,
+      imageAlt: updatedImageAlt
+    } : goal);
+    saveGoals();
+    renderBoard();
+    closeEditor();
+    showToast("Your vision has been updated.");
+  } catch (error) {
+    console.error("Could not save the selected photo.", error);
+    showToast(error.message || "The photo could not be saved. Try a smaller image.");
+  } finally {
+    saveButton.disabled = false;
+  }
 });
 
 document.querySelector("#close-dialog").addEventListener("click", closeEditor);
 document.querySelector("#cancel-edit").addEventListener("click", closeEditor);
 document.querySelector("#print-button").addEventListener("click", () => window.print());
 document.querySelector("#export-button").addEventListener("click", exportBoard);
+document.querySelector("#download-wallpaper-button").addEventListener("click", downloadWallpaper);
+
+document.querySelector("#edit-image").addEventListener("change", (event) => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    showToast("Please choose an image file.");
+    event.target.value = "";
+    return;
+  }
+  const preview = document.querySelector("#edit-image-preview");
+  if (preview.dataset.previewUrl) URL.revokeObjectURL(preview.dataset.previewUrl);
+  const previewUrl = URL.createObjectURL(file);
+  preview.dataset.previewUrl = previewUrl;
+  preview.dataset.reset = "false";
+  preview.src = previewUrl;
+});
+
+document.querySelector("#reset-image-button").addEventListener("click", () => {
+  const id = document.querySelector("#edit-id").value;
+  const originalGoal = starterGoals.find((goal) => goal.id === id);
+  const preview = document.querySelector("#edit-image-preview");
+  if (!originalGoal || !preview) return;
+  if (preview.dataset.previewUrl) URL.revokeObjectURL(preview.dataset.previewUrl);
+  preview.dataset.previewUrl = "";
+  preview.dataset.reset = "true";
+  preview.src = originalGoal.image;
+  document.querySelector("#edit-image").value = "";
+});
 
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) closeEditor();
@@ -276,6 +354,213 @@ function exportBoard() {
   link.remove();
   URL.revokeObjectURL(url);
   showToast("Your board data has been downloaded.");
+}
+
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("The selected image could not be read."));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error("The selected image could not be opened."));
+      image.onload = () => {
+        const maxDimension = 1100;
+        const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) {
+          reject(new Error("Image editing is not available in this browser."));
+          return;
+        }
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadWallpaperImage(source) {
+  return new Promise((resolve) => {
+    const image = new Image();
+    const timeout = setTimeout(() => resolve(null), 9000);
+    if (!source.startsWith("data:")) image.crossOrigin = "anonymous";
+    image.onload = () => {
+      clearTimeout(timeout);
+      resolve(image);
+    };
+    image.onerror = () => {
+      clearTimeout(timeout);
+      resolve(null);
+    };
+    image.src = source;
+  });
+}
+
+function roundedRectPath(context, x, y, width, height, radius) {
+  const r = Math.min(radius, width / 2, height / 2);
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + width, y, x + width, y + height, r);
+  context.arcTo(x + width, y + height, x, y + height, r);
+  context.arcTo(x, y + height, x, y, r);
+  context.arcTo(x, y, x + width, y, r);
+  context.closePath();
+}
+
+function drawCoverImage(context, image, x, y, width, height) {
+  const scale = Math.max(width / image.width, height / image.height);
+  const sourceWidth = width / scale;
+  const sourceHeight = height / scale;
+  const sourceX = (image.width - sourceWidth) / 2;
+  const sourceY = (image.height - sourceHeight) / 2;
+  context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, x, y, width, height);
+}
+
+function drawWrappedText(context, value, x, y, maxWidth, lineHeight, maxLines = 2) {
+  const words = String(value || "").split(/\s+/);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (line && context.measureText(candidate).width > maxWidth) {
+      lines.push(line);
+      line = word;
+      if (lines.length >= maxLines) break;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line && lines.length < maxLines) lines.push(line);
+  lines.slice(0, maxLines).forEach((text, index) => context.fillText(text, x, y + index * lineHeight));
+}
+
+async function downloadWallpaper() {
+  const button = document.querySelector("#download-wallpaper-button");
+  button.disabled = true;
+  showToast("Preparing your phone wallpaper…");
+
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1920;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas export is not available in this browser.");
+
+    const images = await Promise.all(goals.map((goal) => loadWallpaperImage(goal.image)));
+    context.fillStyle = "#111318";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+
+    const glow = context.createRadialGradient(870, 150, 20, 870, 150, 620);
+    glow.addColorStop(0, "rgba(75, 120, 220, 0.25)");
+    glow.addColorStop(1, "rgba(17, 19, 24, 0)");
+    context.fillStyle = glow;
+    context.fillRect(0, 0, canvas.width, 600);
+
+    context.fillStyle = "#f1d08b";
+    context.font = "800 112px Manrope, sans-serif";
+    context.fillText("2027", 64, 158);
+    context.fillStyle = "#f2f1ec";
+    context.font = "700 40px Manrope, sans-serif";
+    context.fillText("THE YEAR I LEVEL UP", 68, 226);
+    context.fillStyle = "#9da5b2";
+    context.font = "500 19px 'DM Sans', sans-serif";
+    context.fillText("DREAM BIG. BUILD CONSISTENTLY. MAKE IT HAPPEN.", 68, 275);
+    context.strokeStyle = "rgba(236, 239, 246, 0.18)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(64, 322);
+    context.lineTo(1016, 322);
+    context.stroke();
+
+    const margin = 64;
+    const gap = 24;
+    const cardWidth = (canvas.width - margin * 2 - gap) / 2;
+    const cardHeight = 425;
+    const imageHeight = 218;
+    const startY = 365;
+
+    goals.forEach((goal, index) => {
+      const column = index % 2;
+      const row = Math.floor(index / 2);
+      const x = margin + column * (cardWidth + gap);
+      const y = startY + row * (cardHeight + gap);
+
+      roundedRectPath(context, x, y, cardWidth, cardHeight, 22);
+      context.save();
+      context.clip();
+      context.fillStyle = "#1b1f27";
+      context.fillRect(x, y, cardWidth, cardHeight);
+
+      const image = images[index];
+      if (image) {
+        drawCoverImage(context, image, x, y, cardWidth, imageHeight);
+      } else {
+        const fallback = context.createLinearGradient(x, y, x + cardWidth, y + imageHeight);
+        fallback.addColorStop(0, "#26354b");
+        fallback.addColorStop(1, "#493b2a");
+        context.fillStyle = fallback;
+        context.fillRect(x, y, cardWidth, imageHeight);
+      }
+      const shade = context.createLinearGradient(x, y, x, y + imageHeight);
+      shade.addColorStop(0, "rgba(6, 9, 14, 0.12)");
+      shade.addColorStop(1, "rgba(6, 9, 14, 0.60)");
+      context.fillStyle = shade;
+      context.fillRect(x, y, cardWidth, imageHeight);
+
+      context.fillStyle = "#f1d08b";
+      context.font = "500 13px 'DM Mono', monospace";
+      context.fillText(String(goal.category || "VISION").toUpperCase().slice(0, 28), x + 20, y + 34);
+
+      context.fillStyle = "#f2f1ec";
+      context.font = "700 27px Manrope, sans-serif";
+      drawWrappedText(context, goal.title, x + 22, y + imageHeight + 44, cardWidth - 44, 32, 2);
+
+      context.fillStyle = "#f1d08b";
+      context.font = "600 15px 'DM Sans', sans-serif";
+      drawWrappedText(context, `“${goal.affirmation}”`, x + 22, y + imageHeight + 113, cardWidth - 44, 20, 2);
+
+      context.fillStyle = "#aeb3bd";
+      context.font = "400 12px 'DM Sans', sans-serif";
+      drawWrappedText(context, goal.scene, x + 22, y + imageHeight + 166, cardWidth - 44, 16, 2);
+      context.restore();
+
+      if (goal.complete) {
+        context.fillStyle = "#f1d08b";
+        context.font = "600 11px 'DM Mono', monospace";
+        context.fillText("✓ COMPLETE", x + cardWidth - 112, y + imageHeight + 28);
+      }
+    });
+
+    context.fillStyle = "#737d8c";
+    context.font = "500 13px 'DM Mono', monospace";
+    context.textAlign = "center";
+    context.fillText("FOCUS OVER NOISE  ·  PROGRESS OVER PERFECTION", canvas.width / 2, 1845);
+    context.textAlign = "start";
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("The browser could not create the wallpaper image.");
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "2027-vision-board-wallpaper.png";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast("Your 1080 × 1920 phone wallpaper is ready.");
+  } catch (error) {
+    console.error("Could not export phone wallpaper.", error);
+    showToast(error.message || "Wallpaper export failed. Try again in a moment.");
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function showToast(message) {

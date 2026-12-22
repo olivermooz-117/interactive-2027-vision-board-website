@@ -12,6 +12,8 @@ An interactive, responsive 2027 vision board built with vanilla HTML, CSS, and J
 - Reorder cards with drag-and-drop or the up / down controls.
 - Automatically save edits and progress in browser `localStorage`.
 - Export a JSON backup of your board.
+- Upload a personal photo for any vision card; images are resized before being saved locally.
+- Download a 1080 × 1920 PNG phone wallpaper based on your current board.
 - Print-friendly layout.
 - Responsive design for desktop, tablet, and mobile.
 - No framework, build step, or package installation required.
@@ -40,6 +42,10 @@ Open the folder in VS Code and use the Live Server extension, or open `index.htm
 4. Use **MARK DONE** to track a completed milestone.
 5. Drag cards to rearrange them, or use the arrow controls in each card footer.
 6. Select the download icon in the top-right corner to export a JSON backup.
+7. Select **EDIT** on a card to upload your own JPG, PNG, or WebP photo, or restore its original photo.
+8. Select the phone icon in the top-right corner to download a 1080 × 1920 PNG wallpaper.
+
+Photo uploads and edits are saved in the current browser's local storage. They are not automatically synced to other devices or included in the public GitHub Pages site.
 
 Your browser's saved data stays in that browser profile. Use the JSON export to keep a portable backup or move your content to another device.
 
@@ -51,8 +57,8 @@ The layout and core interactions do not depend on a framework or external JavaSc
 
 ## Deploy with GitHub Pages
 
-1. Create a GitHub repository named `2027-vision-board`.
-2. Upload or push the contents of this folder to the repository's root.
+1. This project is hosted in the public repository [interactive-2027-vision-board-website](https://github.com/olivermooz-117/interactive-2027-vision-board-website).
+2. Push the contents of this folder to the repository's root.
 3. In the repository, open **Settings → Pages**.
 4. Under **Build and deployment**, choose **Deploy from a branch**.
 5. Select the `main` branch and `/ (root)` folder, then save.
@@ -67,16 +73,16 @@ git init
 git add .
 git commit -m "Build interactive 2027 vision board"
 git branch -M main
-git remote add origin https://github.com/olivermooz-117/2027-vision-board.git
+git remote add origin https://github.com/olivermooz-117/interactive-2027-vision-board-website.git
 git push -u origin main
 ```
 
-Create the empty `2027-vision-board` repository under your GitHub account first. Do not initialize it with another README, license, or `.gitignore`; this project already includes those files.
+The GitHub repository already exists. When cloning it, do not run `git init` or add a second remote; use the existing `origin` remote.
 
 ## Project structure
 
 ```text
-2027-vision-board/
+interactive-2027-vision-board-website/
 ├── assets/
 │   └── favicon.svg
 ├── app.js
