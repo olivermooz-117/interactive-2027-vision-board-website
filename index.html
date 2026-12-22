@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
   <script src="planner.js" defer></script>
+  <script src="review.js" defer></script>
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -48,6 +49,7 @@
     <a href="#vision-grid">Vision board</a>
     <a href="#goal-dashboard">Analytics</a>
     <a href="#milestone-planner">Monthly planner</a>
+    <a href="#weekly-review">Weekly review</a>
     <button class="workspace-share-button" id="share-portfolio-button" type="button">Share portfolio <span aria-hidden="true">↗</span></button>
   </nav>
 
@@ -139,6 +141,76 @@
       </form>
       <div class="timeline-toolbar"><div><span class="panel-overline">YOUR PLAN</span><h3>Milestone timeline</h3></div><label class="timeline-filter-label" for="timeline-filter">Show <select id="timeline-filter"><option value="all">All months</option></select></label></div>
       <div id="milestone-timeline" class="milestone-timeline" aria-live="polite"></div>
+    </section>
+
+    <section class="workspace-section weekly-review-section" id="weekly-review" aria-labelledby="weekly-review-title">
+      <div class="workspace-section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> CONSISTENCY / 2027</p>
+          <h2 id="weekly-review-title">Make the week count<span>.</span></h2>
+          <p class="section-subtitle">Turn monthly milestones into dated actions, then review what worked and what needs attention.</p>
+        </div>
+        <span class="workspace-kicker">FOCUS · REFLECT · REPEAT</span>
+      </div>
+
+      <div class="review-week-toolbar">
+        <div>
+          <span class="panel-overline">SELECTED WEEK</span>
+          <strong id="review-week-label">January 4–10, 2027</strong>
+        </div>
+        <div class="review-week-controls">
+          <button class="small-control" id="review-prev-week" type="button" aria-label="Previous week">← Previous</button>
+          <input id="review-week-anchor" type="date" min="2027-01-01" max="2027-12-31" aria-label="Choose a date in the week to review">
+          <button class="small-control" id="review-next-week" type="button" aria-label="Next week">Next →</button>
+        </div>
+      </div>
+
+      <div class="review-kpis" aria-live="polite">
+        <article class="review-kpi"><span>THIS WEEK</span><strong id="review-task-total">0</strong><small>Actions planned</small></article>
+        <article class="review-kpi"><span>COMPLETED</span><strong id="review-task-done">0</strong><small>Actions finished</small></article>
+        <article class="review-kpi review-kpi-accent"><span>WEEKLY RATE</span><strong id="review-task-rate">0%</strong><small>Completed this week</small></article>
+        <article class="review-kpi"><span>ACTIVE DAYS</span><strong id="review-active-days">0/7</strong><small>Days with a completed action</small></article>
+      </div>
+
+      <div class="review-layout">
+        <article class="review-panel">
+          <div class="analytics-panel-heading">
+            <div><span class="panel-overline">DAILY MOMENTUM</span><h3>Seven-day activity</h3></div>
+            <span class="panel-note">Completed actions</span>
+          </div>
+          <div id="review-week-strip" class="review-week-strip"></div>
+          <form id="review-task-form" class="review-task-form">
+            <div class="review-form-heading"><span class="panel-overline">ADD A FOCUSED ACTION</span><span class="panel-note">Keep it specific</span></div>
+            <div class="review-form-grid">
+              <div class="milestone-form-field"><label for="review-task-goal">Connected goal</label><select id="review-task-goal" required></select></div>
+              <div class="milestone-form-field"><label for="review-task-date">Date</label><input id="review-task-date" type="date" min="2027-01-01" max="2027-12-31" required></div>
+              <div class="milestone-form-field review-task-title-field"><label for="review-task-title">Action</label><input id="review-task-title" type="text" maxlength="100" placeholder="What is the next concrete step?" required></div>
+              <div class="milestone-form-field review-task-note-field"><label for="review-task-note">Note (optional)</label><input id="review-task-note" type="text" maxlength="180" placeholder="A useful detail or expected outcome"></div>
+            </div>
+            <button class="primary-button review-add-button" type="submit">Add action <span aria-hidden="true">＋</span></button>
+          </form>
+          <div class="review-task-heading"><div><span class="panel-overline">YOUR COMMITMENTS</span><h3>Actions for this week</h3></div><span class="panel-note" id="review-task-count">0 actions</span></div>
+          <div id="review-task-list" class="review-task-list" aria-live="polite"></div>
+        </article>
+
+        <article class="review-panel review-reflection-panel">
+          <div class="analytics-panel-heading">
+            <div><span class="panel-overline">WEEKLY CHECK-IN</span><h3>Reflect and reset</h3></div>
+            <span class="panel-note">Private to this browser</span>
+          </div>
+          <p class="review-reflection-intro">A useful review is honest, brief, and focused on what you can do next.</p>
+          <form id="review-reflection-form" class="review-reflection-form">
+            <label for="review-win">What went well?</label>
+            <textarea id="review-win" rows="3" maxlength="500" placeholder="Name a win, however small."></textarea>
+            <label for="review-blocker">What challenged me?</label>
+            <textarea id="review-blocker" rows="3" maxlength="500" placeholder="What slowed you down, and why?"></textarea>
+            <label for="review-next">What will I focus on next week?</label>
+            <textarea id="review-next" rows="3" maxlength="500" placeholder="Choose one clear priority."></textarea>
+            <button class="primary-button review-save-button" type="submit">Save weekly reflection <span aria-hidden="true">↗</span></button>
+          </form>
+          <p class="review-privacy-note"><span aria-hidden="true">◈</span> Your action log and reflections stay in this browser. They are included in your JSON backup, but not in public portfolio links.</p>
+        </article>
+      </div>
     </section>
 
     <section class="closing-section">

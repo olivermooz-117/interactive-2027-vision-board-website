@@ -20,6 +20,9 @@ An interactive, responsive 2027 vision board built with vanilla HTML, CSS, and J
 - View monthly activity analytics, completion rates, and progress by goal.
 - Review a timeline inside each goal card and filter the full roadmap by month.
 - Create a read-only portfolio link that snapshots goals and milestones for sharing.
+- Plan dated weekly actions for each goal, mark them complete, and review seven-day activity.
+- Save a private weekly reflection covering wins, blockers, and next-week focus.
+- Include weekly actions and reflections in portable JSON backups and restore them on another browser.
 - Print-friendly layout.
 - Responsive design for desktop, tablet, and mobile.
 - No framework, build step, or package installation required.
@@ -112,3 +115,10 @@ MIT — see [LICENSE](LICENSE).
 The planner stores up to 60 monthly milestones per vision goal in the same browser-local board data. Milestones are included in JSON backups and restored when a backup is imported. The monthly analytics are calculated from those saved milestones; no external analytics service or backend is used.
 
 The read-only portfolio is a self-contained snapshot encoded in the URL fragment. It can be opened on GitHub Pages without a server database. The snapshot includes goal text, milestone notes, and completion state. Custom photos uploaded into browser storage are intentionally excluded from share links; the original remotely hosted photos are used instead. Treat the generated link as public: anyone who receives it can view the snapshot.
+
+
+## Weekly execution (V5)
+
+The Weekly Review section adds dated actions connected to one of the six vision goals. Actions can be completed or deleted, and the selected week displays a seven-day activity summary. Each week also has a private reflection with three prompts: what went well, what was challenging, and what to focus on next.
+
+Weekly actions and reflections are stored locally in this browser. They are included in JSON backups and restored when a V5 backup is imported. Older backups without weekly review data continue to import without replacing the current weekly journal. The public read-only portfolio link intentionally excludes daily actions and reflection notes.

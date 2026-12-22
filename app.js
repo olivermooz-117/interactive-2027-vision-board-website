@@ -138,6 +138,7 @@ function renderBoard() {
   updateProgress();
   bindCardEvents();
   if (typeof window.renderVisionPlannerCardTimelines === "function") window.renderVisionPlannerCardTimelines();
+  if (typeof window.refreshVisionReview === "function") window.refreshVisionReview();
 }
 
 function updateProgress() {
@@ -349,7 +350,8 @@ function exportBoard() {
     title: "2027 — The Year I Level Up",
     mantra: "DREAM BIG. BUILD CONSISTENTLY. MAKE IT HAPPEN.",
     exportedAt: new Date().toISOString(),
-    goals
+    goals,
+    weeklyReview: window.VisionReviewStore ? window.VisionReviewStore.exportData() : null
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -431,6 +433,9 @@ async function importBoard(event) {
     }
     const payload = JSON.parse(await file.text());
     const importedGoals = normalizeImportedGoals(payload);
+    const importedReview = payload.weeklyReview && window.VisionReviewStore
+      ? window.VisionReviewStore.normalizeData(payload.weeklyReview)
+      : null;
     const previousGoals = goals;
     goals = importedGoals;
 
@@ -440,8 +445,16 @@ async function importBoard(event) {
       return;
     }
 
+    if (importedReview && window.VisionReviewStore) {
+      const reviewRestored = window.VisionReviewStore.importData(importedReview);
+      if (!reviewRestored) {
+        renderBoard();
+        showToast("Goals restored, but weekly review data could not be saved. Import the backup again after freeing browser storage.");
+        return;
+      }
+    }
     renderBoard();
-    showToast("Backup restored. Your six visions are back.");
+    showToast(importedReview ? "Board and weekly review restored." : "Backup restored. This older backup had no weekly review data.");
   } catch (error) {
     console.error("Could not import vision board backup.", error);
     showToast(error.message || "Import failed. Please choose a valid JSON backup.");
