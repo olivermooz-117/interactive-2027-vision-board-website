@@ -127,7 +127,7 @@ Weekly actions and reflections are stored locally in this browser. They are incl
 
 The AI planning studio prepares a context-aware prompt from your saved vision goals and existing monthly milestones. Copy the prompt into ChatGPT, ask it to return the requested JSON, then paste the response back into the app and review it before applying. The browser app does not call an AI API, transmit your data automatically, or require an API key. You decide what information to share with ChatGPT. Imported suggestions are validated and duplicate month/goal/title combinations are skipped.
 
-## Command center and optional cloud sync (V7)
+## Command center, accounts, and optional cloud sync (V8)
 
 The command center combines goal completion, monthly milestone progress, weekly action completion, and a top-focus summary. It is calculated locally from the existing board and weekly review stores.
 
@@ -141,16 +141,21 @@ The app continues to work without a Supabase account. Local browser storage rema
 2. Run `supabase/schema.sql` in the Supabase SQL Editor. It creates a per-user snapshot table and enables Row Level Security policies that restrict every operation to `auth.uid() = user_id`.
 3. Edit `supabase-config.js` and set `url` to your project URL and `anonKey` to the public anon/publishable key.
 4. Commit the configured file and deploy the site. The public anon/publishable key is designed for browser clients when RLS is correctly configured; **never use or publish the service-role key**.
-5. Create an account or sign in using the Cloud panel. Use **Save to cloud** on the device with the current board, then sign in on another device and choose **Restore from cloud**.
+5. Use the **Log in** or **Sign up** buttons in the top-right corner. Confirm the email address if email confirmation is enabled. Use **Save to cloud** on the device with the current board, then log in on another device and choose **Restore from cloud**.
 
 Cloud sync stores one JSON snapshot per account, including the six goals (and their milestones) plus the weekly action log and reflections. Save and restore are explicit user actions; there is no automatic background synchronisation. Large embedded photos can make a snapshot too large, so keep custom images compressed. Anyone with access to your account can access its cloud snapshot. Use a strong unique password and keep your email account secure.
 
 The included `supabase/schema.sql` is the security boundary for database access. Do not remove its Row Level Security policies. For production use, verify your Supabase Auth email confirmation and URL settings before sharing the app.
 
 
-## Private Supabase sign-in
+## Public accounts and Supabase authentication (V8)
 
-For a personal deployment, create and verify the owner account first, then turn
-off **Allow new users to sign up** in Supabase Authentication settings. The
-website exposes sign-in only; this dashboard setting is the server-side control
-that prevents public account registration. Existing users can still sign in.
+The top-right **Log in** and **Sign up** actions use Supabase Auth email/password accounts. To allow visitors to register:
+
+1. In Supabase, open **Authentication → Sign In / Providers** and enable **Allow new users to sign up**.
+2. Keep **Confirm email** enabled for a public app. Add the deployed GitHub Pages URL to **Authentication → URL Configuration → Redirect URLs**. The app passes the current site URL as the email confirmation and password recovery redirect.
+3. Configure a custom SMTP provider before inviting the public. Supabase's default email sender is for testing and is restricted to project-team addresses with a low send limit. Do not disable email verification just to bypass delivery setup.
+4. Before promoting public registration, add a CAPTCHA widget (hCaptcha or Cloudflare Turnstile) to the signup and password-reset forms, pass its token to Supabase Auth, and review Auth rate limits. This patch does not include a CAPTCHA provider/site key because those credentials must be created in your own provider account.
+5. Keep the database RLS policies in `supabase/schema.sql`. They restrict each cloud snapshot to the authenticated user's own `auth.uid()`.
+
+**Important local-first behavior:** creating an account does not automatically upload or isolate the board already stored in the current browser. Each user must explicitly choose **Save to cloud** or **Restore from cloud**. Signing out does not erase local browser storage, so do not use the same browser profile for sensitive boards on a shared computer. Never put a Supabase service-role key in this static website; only the public publishable/anon key belongs in `supabase-config.js`.

@@ -46,6 +46,14 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg>
       </button>
       <input id="import-file" type="file" accept=".json,application/json" hidden>
+      <div class="account-auth-actions" id="account-auth-actions" aria-label="Account access">
+        <button class="account-button account-login-button" id="account-login-button" type="button">Log in</button>
+        <button class="account-button account-signup-button" id="account-signup-button" type="button">Sign up</button>
+      </div>
+      <div class="account-signed-in" id="account-signed-in" hidden>
+        <span class="account-email-label" id="account-email-label">Signed in</span>
+        <button class="account-button account-logout-button" id="account-signout-button" type="button">Sign out</button>
+      </div>
     </div>
   </header>
 
@@ -126,15 +134,7 @@
       <div class="cloud-sync-layout">
         <article class="cloud-sync-panel">
           <div class="analytics-panel-heading"><div><span class="panel-overline">OPTIONAL CLOUD ACCOUNT</span><h3>Sync across your devices</h3></div><span class="cloud-mode-pill" id="cloud-mode-pill">LOCAL MODE</span></div>
-          <p class="cloud-sync-intro">Private owner sign-in for manually saving or restoring your 2027 board across devices. Your browser remains the default storage location.</p>
-          <form id="cloud-auth-form" class="cloud-auth-form">
-            <div class="cloud-field"><label for="cloud-email">Email</label><input id="cloud-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></div>
-            <div class="cloud-field"><label for="cloud-password">Password</label><input id="cloud-password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required></div>
-            <div class="cloud-auth-actions">
-              <button class="primary-button" id="cloud-sign-in" type="button">Sign in</button>
-              <button class="small-control cloud-sign-out" id="cloud-sign-out" type="button" disabled>Sign out</button>
-            </div>
-          </form>
+          <p class="cloud-sync-intro">Use the Log in or Sign up buttons in the top-right corner. After signing in, save this device’s board to your account or restore your account snapshot on another device. Sync is always manual.</p>
           <div class="cloud-account-row"><span id="cloud-account-label">Not connected</span><span id="cloud-sync-status" role="status" aria-live="polite">Local-only mode is ready.</span></div>
           <div class="cloud-sync-actions">
             <button class="primary-button" id="cloud-save-button" type="button" disabled>Save to cloud ↗</button>
@@ -350,6 +350,35 @@
       <a href="#top">BACK TO TOP ↑</a>
     </footer>
   </main>
+
+  <dialog class="account-dialog" id="account-dialog" aria-labelledby="account-dialog-title">
+    <div class="account-dialog-header">
+      <div>
+        <p class="eyebrow">YOUR 2027 WORKSPACE</p>
+        <h2 id="account-dialog-title">Welcome back<span>.</span></h2>
+        <p class="account-dialog-copy" id="account-dialog-copy">Log in to access your account’s saved board.</p>
+      </div>
+      <button class="icon-button close-button" id="account-close-button" type="button" aria-label="Close account dialog">×</button>
+    </div>
+    <div class="account-mode-switch" id="account-mode-switch" role="group" aria-label="Choose account action">
+      <button id="account-mode-login" type="button" aria-pressed="true">Log in</button>
+      <button id="account-mode-signup" type="button" aria-pressed="false">Sign up</button>
+    </div>
+    <form id="account-form" novalidate>
+      <label for="account-email">Email address</label>
+      <input id="account-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" required>
+      <label for="account-password">Password</label>
+      <input id="account-password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required>
+      <div class="account-confirm-wrap" id="account-confirm-wrap" hidden>
+        <label for="account-confirm-password">Confirm password</label>
+        <input id="account-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Enter the password again">
+      </div>
+      <button class="account-forgot-button" id="account-forgot-password" type="button">Forgot password?</button>
+      <button class="primary-button account-submit-button" id="account-submit" type="submit">Log in</button>
+    </form>
+    <p class="account-status" id="account-status" role="status" aria-live="polite">Your board continues to work locally without an account.</p>
+    <p class="account-disclaimer">Your browser keeps a local copy of this board. Cloud snapshots are saved only when you choose Save to cloud.</p>
+  </dialog>
 
   <dialog class="edit-dialog" id="edit-dialog" aria-labelledby="dialog-title">
     <form id="edit-form" method="dialog">
