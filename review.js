@@ -359,8 +359,13 @@
   function reset() {
     const previous = state;
     state = emptyState();
-    if (!saveState()) state = previous;
+    if (!saveState()) {
+      state = previous;
+      render();
+      return false;
+    }
     render();
+    return true;
   }
 
   function init() {

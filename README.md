@@ -146,3 +146,11 @@ The app continues to work without a Supabase account. Local browser storage rema
 Cloud sync stores one JSON snapshot per account, including the six goals (and their milestones) plus the weekly action log and reflections. Save and restore are explicit user actions; there is no automatic background synchronisation. Large embedded photos can make a snapshot too large, so keep custom images compressed. Anyone with access to your account can access its cloud snapshot. Use a strong unique password and keep your email account secure.
 
 The included `supabase/schema.sql` is the security boundary for database access. Do not remove its Row Level Security policies. For production use, verify your Supabase Auth email confirmation and URL settings before sharing the app.
+
+
+## Private Supabase sign-in
+
+For a personal deployment, create and verify the owner account first, then turn
+off **Allow new users to sign up** in Supabase Authentication settings. The
+website exposes sign-in only; this dashboard setting is the server-side control
+that prevents public account registration. Existing users can still sign in.

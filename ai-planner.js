@@ -12,7 +12,14 @@
   const status = $("#ai-plan-status");
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const MAX_PROPOSALS = 24;
-  if (!store || !goalSelect || !promptOutput || !responseInput) return;
+  const previewPanel = $("#ai-plan-preview");
+  const previewList = $("#ai-plan-preview-list");
+  const previewCount = $("#ai-plan-preview-count");
+  const previewButton = $("#ai-preview-plan");
+  const applyButton = $("#ai-apply-plan");
+  let previewProposals = [];
+  if (!store || !goalSelect || !promptOutput || !responseInput ||
+      !previewPanel || !previewList || !previewButton || !applyButton) return;
 
   function notify(message, isError = false) {
     status.textContent = message;
@@ -59,10 +66,51 @@
   }
 
   function extractJson(value) {
-    let raw = value.trim();
-    const fenced = raw.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-    if (fenced) raw = fenced[1].trim();
-    return JSON.parse(raw);
+    const raw = String(value || "").trim();
+    if (!raw) throw new Error("Paste ChatGPT’s reply before previewing the plan.");
+    const sources = [];
+    const fencePattern = /```(?:json)?\s*([\s\S]*?)```/gi;
+    let fence;
+    while ((fence = fencePattern.exec(raw)) !== null) sources.push(fence[1]);
+    sources.push(raw);
+
+    for (const source of sources) {
+      let searchFrom = 0;
+      while (searchFrom < source.length) {
+        const start = source.indexOf("{", searchFrom);
+        if (start === -1) break;
+        let depth = 0;
+        let inString = false;
+        let escaped = false;
+        for (let index = start; index < source.length; index += 1) {
+          const character = source[index];
+          if (inString) {
+            if (escaped) escaped = false;
+            else if (character === "\\") escaped = true;
+            else if (character === '"') inString = false;
+            continue;
+          }
+          if (character === '"') inString = true;
+          else if (character === "{") depth += 1;
+          else if (character === "}") {
+            depth -= 1;
+            if (depth === 0) {
+              const candidate = source.slice(start, index + 1);
+              searchFrom = index + 1;
+              try {
+                const parsed = JSON.parse(candidate);
+                if (parsed && typeof parsed === "object" && Array.isArray(parsed.milestones)) return parsed;
+              } catch (error) {
+                // Ignore unrelated brace-delimited text and keep looking.
+              }
+              break;
+            }
+          }
+        }
+        if (depth > 0) break;
+      }
+    }
+    throw new Error('Could not find a JSON object with a "milestones" array. Paste ChatGPT’s complete reply, including its JSON block.');
   }
 
   function validateProposals(payload) {
@@ -94,6 +142,65 @@
     return proposals;
   }
 
+  function clearPreview() {
+    previewProposals = [];
+    previewList.replaceChildren();
+    previewPanel.hidden = true;
+    applyButton.hidden = true;
+    applyButton.disabled = true;
+  }
+
+  function updateApplyButton() {
+    const selected = previewList.querySelectorAll("input[data-ai-preview-index]:checked").length;
+    applyButton.disabled = selected === 0;
+    if (previewCount) {
+      const count = previewProposals.length;
+      previewCount.textContent = `${count} suggestion${count === 1 ? "" : "s"} ready`;
+    }
+  }
+
+  function previewPlan() {
+    try {
+      const proposals = validateProposals(extractJson(responseInput.value));
+      previewProposals = proposals;
+      const goals = store.getGoals();
+      previewList.replaceChildren();
+      proposals.forEach((proposal, index) => {
+        const goal = goals.find((item) => item.id === proposal.goalId);
+        const monthLabel = `${MONTHS[Number(proposal.month.slice(5)) - 1]} 2027`;
+        const item = document.createElement("li");
+        item.className = "ai-plan-preview-item";
+        const label = document.createElement("label");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = true;
+        checkbox.dataset.aiPreviewIndex = String(index);
+        const copy = document.createElement("span");
+        copy.className = "ai-plan-preview-copy";
+        const title = document.createElement("strong");
+        title.textContent = proposal.title;
+        const meta = document.createElement("small");
+        meta.textContent = `${goal ? goal.title : proposal.goalId} · ${monthLabel}`;
+        copy.append(title, meta);
+        if (proposal.notes) {
+          const notes = document.createElement("em");
+          notes.textContent = proposal.notes;
+          copy.append(notes);
+        }
+        label.append(checkbox, copy);
+        item.append(label);
+        previewList.append(item);
+      });
+      previewPanel.hidden = false;
+      applyButton.hidden = false;
+      updateApplyButton();
+      notify(`Review the ${proposals.length} suggestions below. Untick anything you do not want, then apply the selected milestones.`);
+    } catch (error) {
+      clearPreview();
+      notify(error.message || "Could not read this reply. Check that it contains a milestones array.", true);
+    }
+  }
+
   async function copyPrompt() {
     if (!promptOutput.value.trim()) return;
     try {
@@ -112,7 +219,13 @@
 
   function applyPlan() {
     try {
-      const proposals = validateProposals(extractJson(responseInput.value));
+      const indexes = Array.from(previewList.querySelectorAll("input[data-ai-preview-index]:checked"))
+        .map((input) => Number(input.dataset.aiPreviewIndex));
+      const proposals = indexes.map((index) => previewProposals[index]).filter(Boolean);
+      if (!proposals.length) {
+        notify("Select at least one milestone from the preview before applying.", true);
+        return;
+      }
       const goals = store.getGoals();
       const now = new Date().toISOString();
       let added = 0;
@@ -125,20 +238,25 @@
           const duplicate = existing.some((item) => item.month === proposal.month && item.title.trim().toLowerCase() === proposal.title.toLowerCase());
           if (duplicate) { skipped += 1; continue; }
           if (existing.length >= 60) throw new Error(`${goal.title} has reached its 60-milestone limit.`);
-          existing.push({ id: makeId(), month: proposal.month, title: proposal.title, notes: proposal.notes, complete: false, createdAt: now, completedAt: null });
+          existing.push({
+            id: makeId(), month: proposal.month, title: proposal.title, notes: proposal.notes,
+            complete: false, createdAt: now, completedAt: null
+          });
           added += 1;
         }
         return { ...goal, milestones: existing };
       });
       if (!added) {
-        notify("No new milestones were added. All suggestions were already on your roadmap.");
+        notify("No new milestones were added. The selected suggestions are already on your roadmap.");
+        clearPreview();
         return;
       }
       if (!store.updateGoals(next)) throw new Error("The milestones could not be saved. Check browser storage and try again.");
+      clearPreview();
       notify(`Added ${added} milestone${added === 1 ? "" : "s"}${skipped ? `; skipped ${skipped} duplicate${skipped === 1 ? "" : "s"}` : ""}. Your roadmap and analytics have been refreshed.`);
     } catch (error) {
       console.error("Could not apply AI planning response.", error);
-      notify(error.message || "Could not apply this response. Check the JSON and try again.", true);
+      notify(error.message || "Could not apply the selected milestones. Preview the reply again and retry.", true);
     }
   }
 
@@ -153,6 +271,18 @@
   });
   $("#ai-copy-prompt").addEventListener("click", copyPrompt);
   $("#ai-open-chatgpt").addEventListener("click", () => window.open("https://chatgpt.com/", "_blank", "noopener,noreferrer"));
-  $("#ai-apply-plan").addEventListener("click", applyPlan);
-  $("#ai-clear-response").addEventListener("click", () => { responseInput.value = ""; notify("AI response cleared."); });
+  previewButton.addEventListener("click", previewPlan);
+  applyButton.addEventListener("click", applyPlan);
+  previewList.addEventListener("change", updateApplyButton);
+  responseInput.addEventListener("input", () => {
+    clearPreview();
+    notify("Reply changed. Preview it again before applying.");
+  });
+  goalSelect.addEventListener("change", clearPreview);
+  horizonSelect.addEventListener("change", clearPreview);
+  $("#ai-clear-response").addEventListener("click", () => {
+    responseInput.value = "";
+    clearPreview();
+    notify("AI response cleared.");
+  });
 })();

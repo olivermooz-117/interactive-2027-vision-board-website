@@ -23,9 +23,9 @@
 
   function setBusy(value) {
     busy = value;
-    ["#cloud-sign-in", "#cloud-sign-up", "#cloud-sign-out", "#cloud-save-button", "#cloud-load-button"].forEach((selector) => {
+    ["#cloud-sign-in", "#cloud-sign-out", "#cloud-save-button", "#cloud-load-button"].forEach((selector) => {
       const button = $(selector);
-      if (button) button.disabled = value || !supabaseReady || (selector !== "#cloud-sign-in" && selector !== "#cloud-sign-up" && !session);
+      if (button) button.disabled = value || !supabaseReady || (selector !== "#cloud-sign-in" && !session);
     });
   }
 
@@ -129,18 +129,6 @@
     });
   }
 
-  async function signUp() {
-    const email = $("#cloud-email").value.trim();
-    const password = $("#cloud-password").value;
-    if (!email || password.length < 8) throw new Error("Enter your email and a password of at least 8 characters.");
-    await withBusy(async () => {
-      const { data, error } = await client.auth.signUp({ email, password });
-      if (error) throw error;
-      if (data.session) updateSession(data.session);
-      else setStatus("Account created. Check your email for the confirmation link, then sign in.");
-    });
-  }
-
   async function signOut() {
     await withBusy(async () => {
       const { error } = await client.auth.signOut();
@@ -193,7 +181,6 @@
   function wireButtons() {
     $("#cloud-auth-form").addEventListener("submit", (event) => event.preventDefault());
     $("#cloud-sign-in").addEventListener("click", () => signIn().catch((error) => setStatus(error.message, true)));
-    $("#cloud-sign-up").addEventListener("click", () => signUp().catch((error) => setStatus(error.message, true)));
     $("#cloud-sign-out").addEventListener("click", () => signOut());
     $("#cloud-save-button").addEventListener("click", () => saveCloud());
     $("#cloud-load-button").addEventListener("click", () => loadCloud());
@@ -206,7 +193,7 @@
     window.addEventListener("storage", renderCommandCenter);
     wireButtons();
     if (!supabaseReady) {
-      ["#cloud-sign-in", "#cloud-sign-up", "#cloud-sign-out", "#cloud-save-button", "#cloud-load-button"].forEach((selector) => { $(selector).disabled = true; });
+      ["#cloud-sign-in", "#cloud-sign-out", "#cloud-save-button", "#cloud-load-button"].forEach((selector) => { $(selector).disabled = true; });
       setStatus("Local-only mode. Add your Supabase URL and public anon/publishable key to enable cloud sync.");
       return;
     }
@@ -223,7 +210,7 @@
       if (error) throw error;
       updateSession(data.session);
     }).catch((error) => setStatus(error.message || "Could not check Supabase session.", true));
-    setStatus("Supabase configured. Sign in or create your account to enable manual sync.");
+    setStatus("Supabase configured. Sign in with the site owner account to enable manual sync.");
   }
 
   window.VisionCloud = { renderCommandCenter };

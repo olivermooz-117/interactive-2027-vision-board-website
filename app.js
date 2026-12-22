@@ -8,10 +8,10 @@ const starterGoals = [
     image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=85",
     imageAlt: "A focused developer workspace with a laptop and code on screen",
     imageCaption: "THE OPPORTUNITY",
-    title: "Career breakthrough",
+    title: "AI/ML engineering role",
     affirmation: "I’m ready for the next level.",
-    scene: "I’m opening an offer for a meaningful software engineering, AI, or machine learning role — and getting ready to do work that matters.",
-    action: "Keep applying, tailor each application, and prepare for interviews."
+    scene: "I’m securing a junior AI/ML engineering role or internship where I can build useful systems, learn from experienced engineers, and contribute real work.",
+    action: "Tailor my CV and submit three focused AI/ML or backend engineering applications each week."
   },
   {
     id: "ai-engineering",
@@ -19,10 +19,10 @@ const starterGoals = [
     image: "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=1000&q=85",
     imageAlt: "A close-up of a computer display showing programming code",
     imageCaption: "BUILD WHAT’S NEXT",
-    title: "Become an AI engineer",
+    title: "Build reliable AI systems",
     affirmation: "I turn ideas into working systems.",
-    scene: "I’m building, evaluating, and deploying real AI applications — with the engineering fundamentals to make them useful and reliable.",
-    action: "Ship one end-to-end AI project and document what I learn."
+    scene: "I’m shipping end-to-end machine-learning applications with clear evaluation, reproducible experiments, tests, and a deployable demo.",
+    action: "Build one end-to-end ML project with evaluation metrics, tests, a demo, and a clear technical write-up."
   },
   {
     id: "portfolio",
@@ -30,10 +30,10 @@ const starterGoals = [
     image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=85",
     imageAlt: "A laptop and notebook on a clean workspace",
     imageCaption: "PROOF OF WORK",
-    title: "A portfolio that stands out",
+    title: "Recruiter-ready GitHub portfolio",
     affirmation: "My work speaks clearly.",
-    scene: "I’m looking at a GitHub profile filled with polished, well-documented projects, deployed demos, and thoughtful technical decisions.",
-    action: "Improve one repository each month: tests, docs, demo, and clean code."
+    scene: "My GitHub profile shows focused engineering repositories with passing tests, clear setup instructions, reproducible results, and working demos.",
+    action: "Polish one public repository each month and make its README, tests, architecture, and demo recruiter-ready."
   },
   {
     id: "financial",
@@ -41,10 +41,10 @@ const starterGoals = [
     image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=85",
     imageAlt: "A laptop displaying charts and analytics on a desk",
     imageCaption: "BUILD WITH INTENTION",
-    title: "Financial confidence",
+    title: "Consistent monthly savings habit",
     affirmation: "I build stability one decision at a time.",
-    scene: "I’m reviewing consistent professional income, growing savings, and a clear plan for the opportunities I want to create.",
-    action: "Track income and expenses, then automate a realistic savings target."
+    scene: "I’m tracking my spending, building an emergency buffer, and watching a realistic amount move into savings every payday.",
+    action: "Review spending every Sunday and transfer a fixed, affordable amount to savings each payday."
   },
   {
     id: "global",
@@ -52,10 +52,10 @@ const starterGoals = [
     image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=85",
     imageAlt: "A diverse team collaborating around a table",
     imageCaption: "THINK BEYOND BORDERS",
-    title: "International opportunities",
+    title: "International remote opportunity",
     affirmation: "My skills can travel anywhere.",
-    scene: "I’m collaborating with an international engineering team, contributing across time zones, and exploring places I once only saved in a folder.",
-    action: "Build a strong professional network and apply beyond my immediate market."
+    scene: "I’m contributing to an international engineering team, communicating confidently across time zones, and growing a global professional network.",
+    action: "Maintain a shortlist of ten suitable international roles and send three tailored applications each week."
   },
   {
     id: "growth",
@@ -63,10 +63,10 @@ const starterGoals = [
     image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=85",
     imageAlt: "A wide open landscape at sunrise",
     imageCaption: "STAY IN THE MOMENT",
-    title: "A life with balance",
+    title: "Sustainable weekly routine",
     affirmation: "I grow without losing myself.",
-    scene: "I’m living with more energy and intention — making room for movement, rest, learning, and the people who make life meaningful.",
-    action: "Protect a simple weekly routine for health, focus, and connection."
+    scene: "My week has protected time for focused learning, movement, rest, and relationships, so ambition stays sustainable.",
+    action: "Plan three focused learning blocks, regular movement, and genuine rest into every week."
   }
 ];
 
@@ -744,26 +744,37 @@ async function importBoard(event) {
 
 function resetBoard() {
   const confirmed = window.confirm(
-    "Restore the original six vision cards? This replaces your current edits, custom photos, order, and completion progress. Export a backup first if you may need them."
+    "Reset this device’s entire 2027 workspace? This restores the six starter goals and six suggested January milestones, clears every weekly action and reflection, and removes your edits, custom photos, and completion progress. Your cloud snapshot is not changed unless you manually save again. This cannot be undone; export a JSON backup first."
   );
-
   if (!confirmed) return;
 
-  const previousGoals = goals;
+  const previousGoals = JSON.parse(JSON.stringify(goals));
+  const review = window.VisionReviewStore;
+  const planner = window.VisionPlannerStore;
+  if (!review || typeof review.exportData !== "function" || typeof review.reset !== "function" ||
+      !planner || typeof planner.resetToStarter !== "function") {
+    showToast("Reset is unavailable because the planner or weekly journal has not loaded.");
+    return;
+  }
 
-  goals = starterGoals.map((goal) => ({
-    ...goal,
-    complete: false
-  }));
-
-  if (!saveGoals()) {
-    goals = previousGoals;
+  const previousReview = review.exportData();
+  // Clear the journal first; if storage refuses, goals are untouched.
+  if (!review.reset()) {
+    showToast("Reset cancelled: the weekly journal could not be cleared. Your data was kept.");
+    return;
+  }
+  if (!planner.resetToStarter()) {
+    review.importData(previousReview);
+    window.VisionBoardStore.updateGoals(previousGoals);
     renderBoard();
+    showToast("Reset cancelled: the starter board could not be saved. Your previous data was restored.");
     return;
   }
 
   renderBoard();
-  showToast("Starter vision board restored.");
+  if (typeof window.renderVisionPlannerCardTimelines === "function") window.renderVisionPlannerCardTimelines();
+  if (window.VisionCloud && typeof window.VisionCloud.renderCommandCenter === "function") window.VisionCloud.renderCommandCenter();
+  showToast("Starter goals and milestones restored. Weekly actions and reflections cleared.");
 }
 
 function compressImageFile(file) {
@@ -992,12 +1003,13 @@ async function downloadWallpaper() {
     context.fillStyle = "#111318";
     context.fillRect(0, 0, canvas.width, canvas.height);
 
+    // Keep the top 300 px clear for the phone lock-screen clock and date.
     const glow = context.createRadialGradient(
       870,
-      150,
+      430,
       20,
       870,
-      150,
+      430,
       620
     );
 
@@ -1005,40 +1017,41 @@ async function downloadWallpaper() {
     glow.addColorStop(1, "rgba(17, 19, 24, 0)");
 
     context.fillStyle = glow;
-    context.fillRect(0, 0, canvas.width, 600);
+    context.fillRect(0, 280, canvas.width, 620);
 
+    // The year begins below the lock-screen clock safe area.
     context.fillStyle = "#f1d08b";
-    context.font = "800 112px Manrope, sans-serif";
-    context.fillText("2027", 64, 158);
+    context.font = "800 108px Manrope, sans-serif";
+    context.fillText("2027", 64, 410);
 
     context.fillStyle = "#f2f1ec";
-    context.font = "700 40px Manrope, sans-serif";
-    context.fillText("THE YEAR I LEVEL UP", 68, 226);
+    context.font = "700 36px Manrope, sans-serif";
+    context.fillText("THE YEAR I LEVEL UP", 68, 468);
 
-    context.fillStyle = "#9da5b2";
-    context.font = "500 19px 'DM Sans', sans-serif";
+    context.fillStyle = "#c0c7d1";
+    context.font = "600 20px 'DM Sans', sans-serif";
     context.fillText(
       "DREAM BIG. BUILD CONSISTENTLY. MAKE IT HAPPEN.",
       68,
-      275
+      515
     );
 
-    context.strokeStyle = "rgba(236, 239, 246, 0.18)";
+    context.strokeStyle = "rgba(236, 239, 246, 0.22)";
     context.lineWidth = 2;
     context.beginPath();
-    context.moveTo(64, 322);
-    context.lineTo(1016, 322);
+    context.moveTo(64, 550);
+    context.lineTo(1016, 550);
     context.stroke();
 
     const margin = 64;
-    const gap = 24;
+    const gap = 20;
 
     const cardWidth =
       (canvas.width - margin * 2 - gap) / 2;
 
-    const cardHeight = 425;
-    const imageHeight = 218;
-    const startY = 365;
+    const cardHeight = 360;
+    const imageHeight = 176;
+    const startY = 570;
 
     goals.forEach((goal, index) => {
       const column = index % 2;
@@ -1107,7 +1120,7 @@ async function downloadWallpaper() {
       context.fillRect(x, y, cardWidth, imageHeight);
 
       context.fillStyle = "#f1d08b";
-      context.font = "500 13px 'DM Mono', monospace";
+      context.font = "600 14px 'DM Mono', monospace";
 
       context.fillText(
         String(goal.category || "VISION")
@@ -1124,9 +1137,9 @@ async function downloadWallpaper() {
         context,
         goal.title,
         x + 22,
-        y + imageHeight + 44,
+        y + imageHeight + 38,
         cardWidth - 44,
-        32,
+        28,
         2
       );
 
@@ -1137,22 +1150,22 @@ async function downloadWallpaper() {
         context,
         `“${goal.affirmation}”`,
         x + 22,
-        y + imageHeight + 113,
+        y + imageHeight + 96,
         cardWidth - 44,
-        20,
+        18,
         2
       );
 
       context.fillStyle = "#aeb3bd";
-      context.font = "400 12px 'DM Sans', sans-serif";
+      context.font = "500 15px 'DM Sans', sans-serif";
 
       drawWrappedText(
         context,
         goal.scene,
         x + 22,
-        y + imageHeight + 166,
+        y + imageHeight + 137,
         cardWidth - 44,
-        16,
+        19,
         2
       );
 
@@ -1160,7 +1173,7 @@ async function downloadWallpaper() {
 
       if (goal.complete) {
         context.fillStyle = "#f1d08b";
-        context.font = "600 11px 'DM Mono', monospace";
+        context.font = "600 13px 'DM Mono', monospace";
 
         context.fillText(
           "✓ COMPLETE",
@@ -1171,13 +1184,13 @@ async function downloadWallpaper() {
     });
 
     context.fillStyle = "#737d8c";
-    context.font = "500 13px 'DM Mono', monospace";
+    context.font = "600 14px 'DM Mono', monospace";
     context.textAlign = "center";
 
     context.fillText(
       "FOCUS OVER NOISE  ·  PROGRESS OVER PERFECTION",
       canvas.width / 2,
-      1845
+      1810
     );
 
     context.textAlign = "start";

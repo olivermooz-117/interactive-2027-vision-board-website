@@ -9,6 +9,15 @@
   }
 
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const STARTER_MILESTONES = {
+    career: "Tailor my CV and submit three AI/ML or backend engineering applications.",
+    "ai-engineering": "Ship an end-to-end ML project with evaluation metrics, tests, and a deployable demo.",
+    portfolio: "Publish one GitHub repository with tests, setup documentation, and a working demo.",
+    financial: "Track spending for 30 days and automate an affordable payday savings transfer.",
+    global: "Shortlist ten international remote roles and send three tailored applications.",
+    growth: "Build a weekly routine for focused learning, movement, rest, and relationships."
+  };
+  const STARTER_SEED_KEY = "vision-board-planner-seeded-v1";
   const MAX_MILESTONES_PER_GOAL = 60;
   const YEAR_PREFIX = "2027-";
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -226,17 +235,10 @@
   }
 
   function seedInitialMilestones() {
-    const seedKey = "vision-board-planner-seeded-v1";
+    const seedKey = STARTER_SEED_KEY;
     try {
       if (localStorage.getItem(seedKey) === "true") return;
-      const suggested = {
-        career: "Refresh my CV and submit three targeted applications.",
-        "ai-engineering": "Ship one small end-to-end AI project and document it.",
-        portfolio: "Polish one GitHub repository with tests, a clear README, and a demo.",
-        financial: "Create a monthly budget and choose a realistic savings target.",
-        global: "Find ten international opportunities and reach out to three professionals.",
-        growth: "Set a weekly routine for movement, focused learning, and rest."
-      };
+      const suggested = STARTER_MILESTONES;
       const goals = currentGoals();
       const seeded = goals.map((goal) => goal.milestones.length ? goal : ({
         ...goal,
@@ -435,6 +437,33 @@
     }).join("");
     main.innerHTML = `<section class="portfolio-shared"><div class="portfolio-eyebrow">READ-ONLY PORTFOLIO · 2027</div><h1>THE YEAR I <span>LEVEL UP.</span></h1><p class="portfolio-mantra">${escapeHtml(payload.mantra || "DREAM BIG. BUILD CONSISTENTLY. MAKE IT HAPPEN.")}</p><p class="portfolio-intro">A snapshot of the ambitions, actions, and milestones shaping this year.</p><div class="portfolio-summary"><div><strong>${payload.goals.filter((goal) => goal.complete).length}/6</strong><span>VISION GOALS COMPLETE</span></div><div><strong>${complete}/${milestones.length}</strong><span>MILESTONES COMPLETE</span></div><div><strong>${milestones.length ? Math.round((complete / milestones.length) * 100) : 0}%</strong><span>ROADMAP PROGRESS</span></div></div><div class="portfolio-goal-grid">${goalCards}</div><footer class="portfolio-footer">DREAM BIG. BUILD CONSISTENTLY. MAKE IT HAPPEN. <span>SHARED AS A READ-ONLY SNAPSHOT</span></footer></section>`;
   }
+
+  function resetToStarter() {
+    const now = new Date().toISOString();
+    const resetGoals = store.getStarterGoals().map((goal) => ({
+      ...goal,
+      complete: false,
+      milestones: [{
+        id: makeId(),
+        month: "2027-01",
+        title: STARTER_MILESTONES[goal.id] || `Define the first action for ${goal.title}.`,
+        notes: "Suggested starter milestone — edit this to make the plan yours.",
+        complete: false,
+        createdAt: now,
+        completedAt: null
+      }]
+    }));
+    if (!store.updateGoals(resetGoals)) return false;
+    try {
+      localStorage.setItem(STARTER_SEED_KEY, "true");
+    } catch (error) {
+      console.warn("Could not update the starter milestone seed flag.", error);
+    }
+    renderWorkspace();
+    return true;
+  }
+
+  window.VisionPlannerStore = { resetToStarter };
 
   function init() {
     const shared = loadSharedPortfolio();
