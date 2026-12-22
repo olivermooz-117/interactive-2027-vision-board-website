@@ -137,6 +137,7 @@ function renderBoard() {
 
   updateProgress();
   bindCardEvents();
+  if (typeof window.renderVisionPlannerCardTimelines === "function") window.renderVisionPlannerCardTimelines();
 }
 
 function updateProgress() {
@@ -411,7 +412,10 @@ function normalizeImportedGoals(payload) {
       affirmation: safeText("affirmation", 100),
       scene: safeText("scene", 180),
       action: safeText("action", 120),
-      complete: rawGoal.complete === true
+      complete: rawGoal.complete === true,
+      milestones: typeof window.normalizeVisionMilestones === "function"
+        ? window.normalizeVisionMilestones(rawGoal.milestones, original.id)
+        : []
     };
   });
 }
@@ -677,5 +681,34 @@ function showToast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
 }
+
+window.VisionBoardStore = {
+  getGoals() {
+    return goals;
+  },
+  getStarterGoals() {
+    return starterGoals;
+  },
+  updateGoals(updater) {
+    const previousGoals = goals;
+    try {
+      goals = typeof updater === "function" ? updater(goals) : updater;
+      if (!Array.isArray(goals) || !saveGoals()) {
+        goals = previousGoals;
+        return false;
+      }
+      renderBoard();
+      return true;
+    } catch (error) {
+      goals = previousGoals;
+      console.error("Could not update the vision board data.", error);
+      showToast(error.message || "The board could not be updated.");
+      return false;
+    }
+  },
+  refresh() {
+    renderBoard();
+  }
+};
 
 renderBoard();

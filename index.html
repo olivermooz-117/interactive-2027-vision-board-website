@@ -15,6 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <script src="planner.js" defer></script>
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -42,6 +43,13 @@
       <input id="import-file" type="file" accept=".json,application/json" hidden>
     </div>
   </header>
+
+  <nav class="workspace-nav" aria-label="Goal workspace navigation">
+    <a href="#vision-grid">Vision board</a>
+    <a href="#goal-dashboard">Analytics</a>
+    <a href="#milestone-planner">Monthly planner</a>
+    <button class="workspace-share-button" id="share-portfolio-button" type="button">Share portfolio <span aria-hidden="true">↗</span></button>
+  </nav>
 
   <main id="top" class="page-shell">
     <section class="hero" aria-labelledby="hero-title">
@@ -84,6 +92,53 @@
 
     <section class="vision-grid" id="vision-grid" aria-label="Vision board goals">
       <!-- Cards are rendered from the editable goals in app.js. -->
+    </section>
+
+    <section class="workspace-section" id="goal-dashboard" aria-labelledby="dashboard-title">
+      <div class="workspace-section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> EXECUTION / 2027</p>
+          <h2 id="dashboard-title">Progress, made visible<span>.</span></h2>
+          <p class="section-subtitle">A practical snapshot of the work behind each ambition.</p>
+        </div>
+        <span class="workspace-kicker">LIVE FROM YOUR MILESTONES</span>
+      </div>
+      <div class="analytics-kpis" aria-live="polite">
+        <article class="analytics-kpi"><span>TOTAL MILESTONES</span><strong id="analytics-total">0</strong><small>Planned across your goals</small></article>
+        <article class="analytics-kpi"><span>COMPLETED</span><strong id="analytics-completed">0</strong><small>Milestones you have finished</small></article>
+        <article class="analytics-kpi"><span>IN PROGRESS</span><strong id="analytics-remaining">0</strong><small>Still on your roadmap</small></article>
+        <article class="analytics-kpi analytics-kpi-accent"><span>COMPLETION RATE</span><strong id="analytics-rate">0%</strong><small id="analytics-rate-caption">Every step counts</small></article>
+      </div>
+      <div class="analytics-panels">
+        <article class="analytics-panel">
+          <div class="analytics-panel-heading"><div><span class="panel-overline">MONTH BY MONTH</span><h3>2027 activity</h3></div><span class="panel-note">Completed / planned</span></div>
+          <div id="monthly-analytics" class="monthly-analytics"></div>
+        </article>
+        <article class="analytics-panel">
+          <div class="analytics-panel-heading"><div><span class="panel-overline">BY AMBITION</span><h3>Goal progress</h3></div><span class="panel-note">Milestones completed</span></div>
+          <div id="goal-analytics" class="goal-analytics"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="workspace-section planner-section" id="milestone-planner" aria-labelledby="planner-title">
+      <div class="workspace-section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> TURN INTENTION INTO ACTION</p>
+          <h2 id="planner-title">Your monthly roadmap<span>.</span></h2>
+          <p class="section-subtitle">Break each big ambition into milestones you can complete one month at a time.</p>
+        </div>
+        <span class="workspace-kicker">PLAN · DO · REVIEW</span>
+      </div>
+      <form id="milestone-form" class="milestone-form">
+        <div class="milestone-form-field milestone-goal-field"><label for="milestone-goal">Goal</label><select id="milestone-goal" required></select></div>
+        <div class="milestone-form-field"><label for="milestone-month">Month</label><input id="milestone-month" type="month" min="2027-01" max="2027-12" value="2027-01" required></div>
+        <div class="milestone-form-field milestone-title-field"><label for="milestone-title">Milestone</label><input id="milestone-title" type="text" maxlength="100" placeholder="What will you finish this month?" required></div>
+        <div class="milestone-form-field milestone-notes-field"><label for="milestone-notes">Notes (optional)</label><input id="milestone-notes" type="text" maxlength="180" placeholder="A clear outcome or small next step"></div>
+        <button class="primary-button milestone-add-button" type="submit">Add milestone <span aria-hidden="true">＋</span></button>
+      </form>
+      <div class="timeline-toolbar"><div><span class="panel-overline">YOUR PLAN</span><h3>Milestone timeline</h3></div><label class="timeline-filter-label" for="timeline-filter">Show <select id="timeline-filter"><option value="all">All months</option></select></label></div>
+      <div id="milestone-timeline" class="milestone-timeline" aria-live="polite"></div>
     </section>
 
     <section class="closing-section">

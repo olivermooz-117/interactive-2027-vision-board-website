@@ -16,6 +16,10 @@ An interactive, responsive 2027 vision board built with vanilla HTML, CSS, and J
 - Reset the board to the original six starter cards with a confirmation step.
 - Upload a personal photo for any vision card; images are resized before being saved locally.
 - Download a 1080 × 1920 PNG phone wallpaper based on your current board.
+- Start with suggested January milestones, then plan monthly milestones for each vision goal, mark them complete, or remove them.
+- View monthly activity analytics, completion rates, and progress by goal.
+- Review a timeline inside each goal card and filter the full roadmap by month.
+- Create a read-only portfolio link that snapshots goals and milestones for sharing.
 - Print-friendly layout.
 - Responsive design for desktop, tablet, and mobile.
 - No framework, build step, or package installation required.
@@ -48,6 +52,9 @@ Open the folder in VS Code and use the Live Server extension, or open `index.htm
 8. Select **EDIT** on a card to upload your own JPG, PNG, or WebP photo, or restore its original photo.
 9. Select the phone icon in the top-right corner to download a 1080 × 1920 PNG wallpaper.
 10. Select the reset icon to restore all six starter cards. This replaces current edits and progress; export a backup first if you want to keep them.
+11. Use the Monthly planner to add month-specific milestones to each goal, mark them complete, or remove them.
+12. Review the Analytics section for monthly completion and progress by goal.
+13. Select **Share portfolio** to create a read-only link. The link includes goal text and milestones, but not photos uploaded from your device. Anyone with the link can view its contents.
 
 Photo uploads and edits are saved in the current browser's local storage. They are not automatically synced to other devices or included in the public GitHub Pages site. To move your board to another browser, export a JSON backup from the first browser and import that file in the second browser.
 
@@ -88,6 +95,7 @@ interactive-2027-vision-board-website/
 ├── assets/
 │   └── favicon.svg
 ├── app.js
+├── planner.js
 ├── index.html
 ├── styles.css
 ├── .gitignore
@@ -98,3 +106,9 @@ interactive-2027-vision-board-website/
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Goals workspace (V4)
+
+The planner stores up to 60 monthly milestones per vision goal in the same browser-local board data. Milestones are included in JSON backups and restored when a backup is imported. The monthly analytics are calculated from those saved milestones; no external analytics service or backend is used.
+
+The read-only portfolio is a self-contained snapshot encoded in the URL fragment. It can be opened on GitHub Pages without a server database. The snapshot includes goal text, milestone notes, and completion state. Custom photos uploaded into browser storage are intentionally excluded from share links; the original remotely hosted photos are used instead. Treat the generated link as public: anyone who receives it can view the snapshot.
