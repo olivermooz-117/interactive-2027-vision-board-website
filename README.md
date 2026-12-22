@@ -1,0 +1,92 @@
+# 2027 — The Year I Level Up
+
+An interactive, responsive 2027 vision board built with vanilla HTML, CSS, and JavaScript. It brings six personal ambitions together in a dark charcoal interface with warm gold and electric-blue accents.
+
+> **DREAM BIG. BUILD CONSISTENTLY. MAKE IT HAPPEN.**
+
+## Features
+
+- Six starter themes: career, AI / machine learning, portfolio, financial growth, global opportunity, and personal growth.
+- Edit each theme, future scene, affirmation, and next step.
+- Mark milestones as complete and track progress across the board.
+- Reorder cards with drag-and-drop or the up / down controls.
+- Automatically save edits and progress in browser `localStorage`.
+- Export a JSON backup of your board.
+- Print-friendly layout.
+- Responsive design for desktop, tablet, and mobile.
+- No framework, build step, or package installation required.
+
+## Run locally
+
+### Option 1: Python
+
+From the project directory, run:
+
+```bash
+python3 -m http.server 8000
+```
+
+Open [http://localhost:8000](http://localhost:8000) in your browser.
+
+### Option 2: VS Code
+
+Open the folder in VS Code and use the Live Server extension, or open `index.html` directly in your browser. A local server is recommended for the best experience.
+
+## Personalize the board
+
+1. Open the site and select **EDIT** on any card.
+2. Change the theme title, future scene, affirmation, and next step.
+3. Select **Save changes**. Updates are stored in that browser automatically.
+4. Use **MARK DONE** to track a completed milestone.
+5. Drag cards to rearrange them, or use the arrow controls in each card footer.
+6. Select the download icon in the top-right corner to export a JSON backup.
+
+Your browser's saved data stays in that browser profile. Use the JSON export to keep a portable backup or move your content to another device.
+
+## Images and fonts
+
+The starter board uses remotely hosted Unsplash images and Google Fonts. An internet connection is needed for those images and fonts to load. To use your own photography, replace the `image` and `imageAlt` values in `starterGoals` in `app.js` with your own image paths and descriptions. Put local images in `assets/` and use paths such as `assets/my-photo.jpg`.
+
+The layout and core interactions do not depend on a framework or external JavaScript library.
+
+## Deploy with GitHub Pages
+
+1. Create a GitHub repository named `2027-vision-board`.
+2. Upload or push the contents of this folder to the repository's root.
+3. In the repository, open **Settings → Pages**.
+4. Under **Build and deployment**, choose **Deploy from a branch**.
+5. Select the `main` branch and `/ (root)` folder, then save.
+6. Wait for GitHub Pages to publish the site. The published URL will appear in the Pages settings.
+
+### Push from your terminal
+
+Create an empty repository on GitHub first, then run these commands from this project folder:
+
+```bash
+git init
+git add .
+git commit -m "Build interactive 2027 vision board"
+git branch -M main
+git remote add origin https://github.com/olivermooz-117/2027-vision-board.git
+git push -u origin main
+```
+
+Create the empty `2027-vision-board` repository under your GitHub account first. Do not initialize it with another README, license, or `.gitignore`; this project already includes those files.
+
+## Project structure
+
+```text
+2027-vision-board/
+├── assets/
+│   └── favicon.svg
+├── app.js
+├── index.html
+├── styles.css
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE).
