@@ -159,3 +159,33 @@ The top-right **Log in** and **Sign up** actions use Supabase Auth email/passwor
 5. Keep the database RLS policies in `supabase/schema.sql`. They restrict each cloud snapshot to the authenticated user's own `auth.uid()`.
 
 **Important local-first behavior:** creating an account does not automatically upload or isolate the board already stored in the current browser. Each user must explicitly choose **Save to cloud** or **Restore from cloud**. Signing out does not erase local browser storage, so do not use the same browser profile for sensitive boards on a shared computer. Never put a Supabase service-role key in this static website; only the public publishable/anon key belongs in `supabase-config.js`.
+
+## Automated quality gate (V9)
+
+The repository includes Playwright end-to-end tests for the vision board, monthly planner, weekly review, data backups/reset, AI planning, account flows, and mobile/accessibility behavior. The Supabase client is mocked in automated tests; tests do not create real users, send emails, or write to the live database.
+
+### Run browser tests locally
+
+Requirements: Node.js 20 or newer, npm, and Python 3.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+Useful commands:
+
+```bash
+npm run test:headed
+npm run test:ui
+npm run test:accessibility
+npm run test:report
+```
+
+Commit `package.json` and `package-lock.json` together. GitHub Actions runs the suite on pushes and pull requests to `main`. The accessibility run attaches a complete axe JSON report and currently blocks critical violations; review all other findings in the report and progressively reduce them.
+
+### Live authentication checks
+
+Automated authentication tests use a mock Supabase client. Separately test real registration, email confirmation, password recovery, login, logout, and cloud snapshot ownership using a dedicated test account. Do not use a personal production account for destructive restore or reset tests.
+
