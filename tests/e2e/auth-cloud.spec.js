@@ -88,10 +88,22 @@ test("handles a password recovery callback and updates the password", async ({ p
   await page.evaluate(() => window.__visionBoardSupabaseTest.setRecoverySession());
   await expect(page.locator("#account-dialog")).toBeVisible();
   await expect(page.locator("#account-dialog-title")).toContainText("Choose a new password");
+  await expect(page.locator("#account-confirm-wrap")).toBeVisible();
   await page.locator("#account-password").fill("NewStrongPassword123!");
   await page.locator("#account-confirm-password").fill("NewStrongPassword123!");
   await page.locator("#account-submit").click();
-  await expect(page.locator("#account-dialog")).toBeHidden();
-  const updateCall = await page.evaluate(() => window.__visionBoardSupabaseTest.calls.find((call) => call.method === "updateUser"));
+
+  // Wait for the async auth request explicitly. If the form rejects the request,
+  // include its visible status message so the failure identifies the real cause.
+  const updateCall = await page.waitForFunction(
+    () => window.__visionBoardSupabaseTest.calls.some((call) => call.method === "updateUser"),
+    null,
+    { timeout: 10000 }
+  ).catch(async () => {
+    const status = await page.locator("#account-status").textContent().catch(() => "status unavailable");
+    throw new Error(`Password recovery did not call Supabase updateUser. Account status: ${status}`);
+  });
   expect(updateCall).toBeTruthy();
+  await expect(page.locator("#cloud-sync-status")).toContainText("password has been updated");
+  await expect(page.locator("#account-dialog")).toBeHidden();
 });

@@ -19,12 +19,26 @@ test("runs an axe WCAG accessibility audit and records every finding", async ({ 
     description: violation.description,
     nodes: violation.nodes.length
   }));
+  const nodeDetails = results.violations.flatMap((violation) =>
+    violation.nodes.map((node) => ({
+      rule: violation.id,
+      impact: violation.impact,
+      target: node.target,
+      html: node.html,
+      failureSummary: node.failureSummary
+    }))
+  );
   console.log("Axe accessibility findings:", JSON.stringify(summary));
+  console.log("Axe node diagnostics:", JSON.stringify(nodeDetails, null, 2));
 
-  // This first gate blocks critical failures while preserving the complete
-  // report for all serious/moderate/minor findings so they can be fixed next.
-  const critical = results.violations.filter((violation) => violation.impact === "critical");
-  expect(critical, `Critical accessibility violations: ${JSON.stringify(summary)}`).toHaveLength(0);
+  // Block critical and serious accessibility regressions in CI.
+  const blocking = results.violations.filter((violation) =>
+    ["critical", "serious"].includes(violation.impact)
+  );
+  expect(
+    blocking,
+    `Critical or serious accessibility violations: ${JSON.stringify(summary)}`
+  ).toHaveLength(0);
 });
 
 test("keeps the main content and account controls usable at a mobile viewport", async ({ page }) => {

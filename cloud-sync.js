@@ -83,6 +83,13 @@
     if (loginTab) loginTab.setAttribute("aria-pressed", String(nextMode === "login"));
     if (signupTab) signupTab.setAttribute("aria-pressed", String(isSignup));
     if (authConfirmWrap) authConfirmWrap.hidden = !confirmRequired;
+    // A recovery link already authenticates the user. Do not require their email again.
+    const emailLabel = document.querySelector('label[for="account-email"]');
+    if (authEmail) {
+      authEmail.required = !isRecovery;
+      authEmail.hidden = isRecovery;
+    }
+    if (emailLabel) emailLabel.hidden = isRecovery;
     if (authConfirm) {
       authConfirm.required = confirmRequired;
       authConfirm.value = "";
@@ -240,7 +247,7 @@
     }
     const email = authEmail.value.trim();
     const password = authPassword.value;
-    if (!email || !authEmail.checkValidity()) {
+    if (authMode !== "recovery" && (!email || !authEmail.checkValidity())) {
       setAccountStatus("Enter a valid email address.", true);
       authEmail.focus();
       return;
