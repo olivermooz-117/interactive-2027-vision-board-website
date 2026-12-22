@@ -83,7 +83,7 @@ h1 span, h2 span { color: var(--gold-bright); }
 .text-button:hover { color: var(--gold-bright); }
 .text-button span { color: var(--blue); margin-left: 5px; }
 .hero-art { height: 410px; position: relative; overflow: hidden; border: 1px solid rgba(235,239,247,.17); border-radius: 5px 25px 5px 25px; isolation: isolate; background: #202a36; box-shadow: 0 30px 90px rgba(0,0,0,.32); }
-.hero-art-image { position: absolute; inset: 0; background-image: url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1500&q=85"); background-size: cover; background-position: center; filter: saturate(.72); transform: scale(1.015); }
+.hero-art-image { position: absolute; inset: 0; background-image: url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1280&q=78"); background-size: cover; background-position: center; filter: saturate(.72); transform: scale(1.015); }
 .hero-art-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,15,22,.12), rgba(10,15,22,.02) 55%, rgba(10,15,22,.28)), linear-gradient(0deg, rgba(10,15,22,.72), transparent 50%); }
 .hero-note { position: absolute; z-index: 1; display: flex; align-items: center; gap: 10px; color: #fff; font-size: 12px; }
 .note-top { top: 24px; left: 25px; }

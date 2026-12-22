@@ -5,7 +5,7 @@ const starterGoals = [
   {
     id: "career",
     category: "CAREER",
-    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=85",
+    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=78",
     imageAlt: "A focused developer workspace with a laptop and code on screen",
     imageCaption: "THE OPPORTUNITY",
     title: "AI/ML engineering role",
@@ -16,7 +16,7 @@ const starterGoals = [
   {
     id: "ai-engineering",
     category: "AI / MACHINE LEARNING",
-    image: "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=1000&q=85",
+    image: "https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&w=800&q=78",
     imageAlt: "A close-up of a computer display showing programming code",
     imageCaption: "BUILD WHAT’S NEXT",
     title: "Build reliable AI systems",
@@ -27,7 +27,7 @@ const starterGoals = [
   {
     id: "portfolio",
     category: "PORTFOLIO",
-    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1000&q=85",
+    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=78",
     imageAlt: "A laptop and notebook on a clean workspace",
     imageCaption: "PROOF OF WORK",
     title: "Recruiter-ready GitHub portfolio",
@@ -38,7 +38,7 @@ const starterGoals = [
   {
     id: "financial",
     category: "FINANCIAL GROWTH",
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=85",
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=78",
     imageAlt: "A laptop displaying charts and analytics on a desk",
     imageCaption: "BUILD WITH INTENTION",
     title: "Consistent monthly savings habit",
@@ -49,7 +49,7 @@ const starterGoals = [
   {
     id: "global",
     category: "GLOBAL OPPORTUNITY",
-    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=85",
+    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=800&q=78",
     imageAlt: "A diverse team collaborating around a table",
     imageCaption: "THINK BEYOND BORDERS",
     title: "International remote opportunity",
@@ -60,7 +60,7 @@ const starterGoals = [
   {
     id: "growth",
     category: "PERSONAL GROWTH",
-    image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=85",
+    image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=78",
     imageAlt: "A wide open landscape at sunrise",
     imageCaption: "STAY IN THE MOMENT",
     title: "Sustainable weekly routine",
@@ -127,7 +127,7 @@ function renderBoard() {
   grid.innerHTML = goals.map((goal, index) => `
     <article class="vision-card ${goal.complete ? "is-complete" : ""}" data-id="${escapeHTML(goal.id)}" draggable="true">
       <div class="card-image-wrap">
-        <img class="card-image" src="${escapeHTML(goal.image)}" alt="${escapeHTML(goal.imageAlt)}" loading="lazy">
+        <img class="card-image" src="${escapeHTML(goal.image)}" alt="${escapeHTML(goal.imageAlt)}" loading="lazy" decoding="async">
         <div class="card-topline">
           <span class="card-index">0${index + 1} / 06</span>
           <span class="card-category">${escapeHTML(goal.category)}</span>
