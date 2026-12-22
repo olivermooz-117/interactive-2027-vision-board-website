@@ -122,3 +122,27 @@ The read-only portfolio is a self-contained snapshot encoded in the URL fragment
 The Weekly Review section adds dated actions connected to one of the six vision goals. Actions can be completed or deleted, and the selected week displays a seven-day activity summary. Each week also has a private reflection with three prompts: what went well, what was challenging, and what to focus on next.
 
 Weekly actions and reflections are stored locally in this browser. They are included in JSON backups and restored when a V5 backup is imported. Older backups without weekly review data continue to import without replacing the current weekly journal. The public read-only portfolio link intentionally excludes daily actions and reflection notes.
+
+## AI planning studio (V6)
+
+The AI planning studio prepares a context-aware prompt from your saved vision goals and existing monthly milestones. Copy the prompt into ChatGPT, ask it to return the requested JSON, then paste the response back into the app and review it before applying. The browser app does not call an AI API, transmit your data automatically, or require an API key. You decide what information to share with ChatGPT. Imported suggestions are validated and duplicate month/goal/title combinations are skipped.
+
+## Command center and optional cloud sync (V7)
+
+The command center combines goal completion, monthly milestone progress, weekly action completion, and a top-focus summary. It is calculated locally from the existing board and weekly review stores.
+
+### Local-only mode
+
+The app continues to work without a Supabase account. Local browser storage remains the default. Cloud sync is manual and optional.
+
+### Enable Supabase cloud sync
+
+1. Create a Supabase project and enable Email authentication. Configure the allowed site URL and redirect URLs for your GitHub Pages address.
+2. Run `supabase/schema.sql` in the Supabase SQL Editor. It creates a per-user snapshot table and enables Row Level Security policies that restrict every operation to `auth.uid() = user_id`.
+3. Edit `supabase-config.js` and set `url` to your project URL and `anonKey` to the public anon/publishable key.
+4. Commit the configured file and deploy the site. The public anon/publishable key is designed for browser clients when RLS is correctly configured; **never use or publish the service-role key**.
+5. Create an account or sign in using the Cloud panel. Use **Save to cloud** on the device with the current board, then sign in on another device and choose **Restore from cloud**.
+
+Cloud sync stores one JSON snapshot per account, including the six goals (and their milestones) plus the weekly action log and reflections. Save and restore are explicit user actions; there is no automatic background synchronisation. Large embedded photos can make a snapshot too large, so keep custom images compressed. Anyone with access to your account can access its cloud snapshot. Use a strong unique password and keep your email account secure.
+
+The included `supabase/schema.sql` is the security boundary for database access. Do not remove its Row Level Security policies. For production use, verify your Supabase Auth email confirmation and URL settings before sharing the app.

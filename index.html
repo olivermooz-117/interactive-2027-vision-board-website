@@ -17,6 +17,10 @@
   <script src="app.js" defer></script>
   <script src="planner.js" defer></script>
   <script src="review.js" defer></script>
+  <script src="ai-planner.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="cloud-sync.js" defer></script>
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -48,8 +52,10 @@
   <nav class="workspace-nav" aria-label="Goal workspace navigation">
     <a href="#vision-grid">Vision board</a>
     <a href="#goal-dashboard">Analytics</a>
+    <a href="#command-center">Command center</a>
     <a href="#milestone-planner">Monthly planner</a>
     <a href="#weekly-review">Weekly review</a>
+    <a href="#ai-planner">AI planner</a>
     <button class="workspace-share-button" id="share-portfolio-button" type="button">Share portfolio <span aria-hidden="true">↗</span></button>
   </nav>
 
@@ -94,6 +100,58 @@
 
     <section class="vision-grid" id="vision-grid" aria-label="Vision board goals">
       <!-- Cards are rendered from the editable goals in app.js. -->
+    </section>
+
+    <section class="workspace-section command-center-section" id="command-center" aria-labelledby="command-center-title">
+      <div class="workspace-section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> COMMAND CENTER / 2027</p>
+          <h2 id="command-center-title">Your year at a glance<span>.</span></h2>
+          <p class="section-subtitle">A consolidated view of goals, monthly milestones, and weekly execution.</p>
+        </div>
+        <span class="workspace-kicker" id="command-center-updated">LIVE LOCAL OVERVIEW</span>
+      </div>
+
+      <div class="command-kpis" aria-live="polite">
+        <article class="command-kpi"><span>GOALS COMPLETED</span><strong id="command-goals-done">0/6</strong><small>Vision outcomes reached</small></article>
+        <article class="command-kpi"><span>MILESTONE PROGRESS</span><strong id="command-milestone-rate">0%</strong><small id="command-milestone-count">0 of 0 milestones</small></article>
+        <article class="command-kpi"><span>WEEKLY ACTIONS</span><strong id="command-actions-done">0%</strong><small id="command-actions-count">0 of 0 actions complete</small></article>
+        <article class="command-kpi command-kpi-accent"><span>TOP FOCUS</span><strong id="command-top-focus">—</strong><small id="command-top-focus-note">Add milestones to see your focus</small></article>
+      </div>
+
+      <div class="cloud-sync-layout">
+        <article class="cloud-sync-panel">
+          <div class="analytics-panel-heading"><div><span class="panel-overline">OPTIONAL CLOUD ACCOUNT</span><h3>Sync across your devices</h3></div><span class="cloud-mode-pill" id="cloud-mode-pill">LOCAL MODE</span></div>
+          <p class="cloud-sync-intro">Your board works without an account. Connect your own Supabase project to save an encrypted-in-transit, user-owned snapshot in the cloud and restore it on another device.</p>
+          <form id="cloud-auth-form" class="cloud-auth-form">
+            <div class="cloud-field"><label for="cloud-email">Email</label><input id="cloud-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></div>
+            <div class="cloud-field"><label for="cloud-password">Password</label><input id="cloud-password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="At least 8 characters" required></div>
+            <div class="cloud-auth-actions">
+              <button class="primary-button" id="cloud-sign-in" type="button">Sign in</button>
+              <button class="small-control" id="cloud-sign-up" type="button">Create account</button>
+              <button class="small-control cloud-sign-out" id="cloud-sign-out" type="button" disabled>Sign out</button>
+            </div>
+          </form>
+          <div class="cloud-account-row"><span id="cloud-account-label">Not connected</span><span id="cloud-sync-status" role="status" aria-live="polite">Local-only mode is ready.</span></div>
+          <div class="cloud-sync-actions">
+            <button class="primary-button" id="cloud-save-button" type="button" disabled>Save to cloud ↗</button>
+            <button class="small-control" id="cloud-load-button" type="button" disabled>Restore from cloud ↓</button>
+          </div>
+          <p class="cloud-security-note">Security: the app uses your Supabase public anon/publishable key and database Row Level Security. Never paste a Supabase service-role key here. Cloud sync is manual; local storage remains the default.</p>
+        </article>
+        <article class="cloud-setup-panel">
+          <span class="panel-overline">SETUP REQUIRED ONCE</span>
+          <h3>Connect your Supabase project</h3>
+          <ol>
+            <li>Create a Supabase project and enable Email authentication.</li>
+            <li>Run <code>supabase/schema.sql</code> in the Supabase SQL Editor.</li>
+            <li>Open <code>supabase-config.js</code> and add your project URL and public anon/publishable key.</li>
+            <li>Commit the configuration and deploy. Use a strong unique password for your account.</li>
+          </ol>
+          <p>The public key is designed for browser use when Row Level Security is correctly enabled. The SQL policies restrict each account to its own row.</p>
+          <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">Open Supabase dashboard ↗</a>
+        </article>
+      </div>
     </section>
 
     <section class="workspace-section" id="goal-dashboard" aria-labelledby="dashboard-title">
@@ -209,6 +267,67 @@
             <button class="primary-button review-save-button" type="submit">Save weekly reflection <span aria-hidden="true">↗</span></button>
           </form>
           <p class="review-privacy-note"><span aria-hidden="true">◈</span> Your action log and reflections stay in this browser. They are included in your JSON backup, but not in public portfolio links.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="workspace-section ai-planner-section" id="ai-planner" aria-labelledby="ai-planner-title">
+      <div class="workspace-section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> THINK · BREAK DOWN · EXECUTE</p>
+          <h2 id="ai-planner-title">AI planning studio<span>.</span></h2>
+          <p class="section-subtitle">Turn a broad ambition into clear monthly milestones using your current goals and roadmap as context.</p>
+        </div>
+        <span class="workspace-kicker">AI-ASSISTED PLANNING</span>
+      </div>
+
+      <div class="ai-planner-grid">
+        <article class="ai-planner-panel">
+          <div class="analytics-panel-heading"><div><span class="panel-overline">STEP 01</span><h3>Prepare your planning brief</h3></div><span class="panel-note">Uses your saved goals</span></div>
+          <div class="ai-planner-fields">
+            <label for="ai-plan-goal">Which goal should we plan?</label>
+            <select id="ai-plan-goal">
+              <option value="all">All six goals</option>
+              <option value="career">Career breakthrough</option>
+              <option value="ai-engineering">Become an AI engineer</option>
+              <option value="portfolio">A portfolio that stands out</option>
+              <option value="financial">Financial confidence</option>
+              <option value="global">International opportunities</option>
+              <option value="growth">A life with balance</option>
+            </select>
+            <label for="ai-plan-horizon">Planning horizon</label>
+            <select id="ai-plan-horizon">
+              <option value="1">Next month</option>
+              <option value="2" selected>Next 2 months</option>
+              <option value="3">Next 3 months</option>
+            </select>
+            <label for="ai-plan-focus">What should the plan emphasise? (optional)</label>
+            <input id="ai-plan-focus" type="text" maxlength="180" placeholder="e.g. ship a deployable project and improve my CV">
+            <button class="primary-button" id="ai-generate-prompt" type="button">Generate AI brief <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="ai-planner-note">This static GitHub Pages app does not call an AI API or store an API key. It prepares a tailored prompt for ChatGPT; you choose what to share and bring the resulting plan back here.</p>
+        </article>
+
+        <article class="ai-planner-panel">
+          <div class="analytics-panel-heading"><div><span class="panel-overline">STEP 02</span><h3>Send the brief to ChatGPT</h3></div><span class="panel-note">You stay in control</span></div>
+          <label for="ai-prompt-output">Your generated prompt</label>
+          <textarea id="ai-prompt-output" rows="12" readonly placeholder="Generate a planning brief to see it here."></textarea>
+          <div class="ai-planner-actions">
+            <button class="primary-button" id="ai-copy-prompt" type="button" disabled>Copy prompt</button>
+            <button class="small-control" id="ai-open-chatgpt" type="button">Open ChatGPT ↗</button>
+          </div>
+        </article>
+
+        <article class="ai-planner-panel ai-planner-import-panel">
+          <div class="analytics-panel-heading"><div><span class="panel-overline">STEP 03</span><h3>Bring your plan back</h3></div><span class="panel-note">Review before applying</span></div>
+          <p class="ai-planner-import-copy">Ask ChatGPT to return the strict JSON structure in the prompt. Paste that JSON below. Nothing is added until you select <strong>Apply milestones</strong>.</p>
+          <label for="ai-plan-response">AI-generated JSON</label>
+          <textarea id="ai-plan-response" rows="9" spellcheck="false" placeholder='{"milestones":[{"goalId":"career","month":"2027-01","title":"...","notes":"..."}]}'></textarea>
+          <div class="ai-planner-actions">
+            <button class="primary-button" id="ai-apply-plan" type="button">Apply milestones <span aria-hidden="true">＋</span></button>
+            <button class="small-control" id="ai-clear-response" type="button">Clear</button>
+          </div>
+          <p class="ai-plan-status" id="ai-plan-status" role="status" aria-live="polite">Your existing milestones will be kept. Duplicate suggestions are skipped.</p>
         </article>
       </div>
     </section>

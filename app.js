@@ -138,6 +138,7 @@ function renderBoard() {
   updateProgress();
   bindCardEvents();
   if (typeof window.renderVisionPlannerCardTimelines === "function") window.renderVisionPlannerCardTimelines();
+  window.dispatchEvent(new Event("visionboard:goals-changed"));
   if (typeof window.refreshVisionReview === "function") window.refreshVisionReview();
 }
 

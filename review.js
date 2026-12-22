@@ -131,6 +131,7 @@
   function saveState() {
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
+      window.dispatchEvent(new Event("visionboard:review-changed"));
       return true;
     } catch (error) {
       console.warn("Could not save weekly review data.", error);
