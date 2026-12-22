@@ -93,9 +93,11 @@ function loadGoals() {
 function saveGoals() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(goals));
+    return true;
   } catch (error) {
     console.warn("Could not save this board in local storage.", error);
-    showToast("Browser storage is unavailable. Download a backup to keep your edits.");
+    showToast("Browser storage is full or unavailable. Your last saved board was kept.");
+    return false;
   }
 }
 
@@ -304,6 +306,9 @@ document.querySelector("#cancel-edit").addEventListener("click", closeEditor);
 document.querySelector("#print-button").addEventListener("click", () => window.print());
 document.querySelector("#export-button").addEventListener("click", exportBoard);
 document.querySelector("#download-wallpaper-button").addEventListener("click", downloadWallpaper);
+document.querySelector("#import-button").addEventListener("click", () => document.querySelector("#import-file").click());
+document.querySelector("#import-file").addEventListener("change", importBoard);
+document.querySelector("#reset-board-button").addEventListener("click", resetBoard);
 
 document.querySelector("#edit-image").addEventListener("change", (event) => {
   const file = event.target.files && event.target.files[0];
@@ -339,6 +344,7 @@ dialog.addEventListener("click", (event) => {
 
 function exportBoard() {
   const payload = {
+    schemaVersion: 1,
     title: "2027 — The Year I Level Up",
     mantra: "DREAM BIG. BUILD CONSISTENTLY. MAKE IT HAPPEN.",
     exportedAt: new Date().toISOString(),
@@ -352,8 +358,110 @@ function exportBoard() {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
   showToast("Your board data has been downloaded.");
+}
+
+function normalizeImportedGoals(payload) {
+  if (!payload || typeof payload !== "object" || !Array.isArray(payload.goals)) {
+    throw new Error("This file is not a valid vision board backup.");
+  }
+  if (payload.schemaVersion !== undefined && payload.schemaVersion !== 1) {
+    throw new Error("This backup uses an unsupported format version.");
+  }
+
+  const expectedIds = starterGoals.map((goal) => goal.id);
+  const importedIds = payload.goals.map((goal) => goal && goal.id);
+  if (
+    payload.goals.length !== expectedIds.length ||
+    new Set(importedIds).size !== expectedIds.length ||
+    expectedIds.some((id) => !importedIds.includes(id))
+  ) {
+    throw new Error("The backup must contain all six original vision cards exactly once.");
+  }
+
+  return payload.goals.map((rawGoal) => {
+    if (!rawGoal || typeof rawGoal !== "object" || Array.isArray(rawGoal)) {
+      throw new Error("The backup contains an invalid vision card.");
+    }
+    const original = starterGoals.find((goal) => goal.id === rawGoal.id);
+    const safeText = (key, maxLength) => {
+      const value = rawGoal[key];
+      if (typeof value !== "string" || !value.trim()) return original[key];
+      return value.trim().slice(0, maxLength);
+    };
+
+    const image = typeof rawGoal.image === "string" ? rawGoal.image.trim() : original.image;
+    const isHttpsImage = /^https:\/\/[^\\s"'<>]+$/i.test(image);
+    const isEmbeddedImage = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(image);
+    if (!isHttpsImage && !isEmbeddedImage) {
+      throw new Error(`The image for "${original.title}" is not a supported HTTPS or embedded image.`);
+    }
+    if (image.length > 5 * 1024 * 1024) {
+      throw new Error(`The image for "${original.title}" is too large to import.`);
+    }
+
+    return {
+      ...original,
+      category: safeText("category", 48),
+      image,
+      imageAlt: safeText("imageAlt", 160),
+      imageCaption: safeText("imageCaption", 64),
+      title: safeText("title", 48),
+      affirmation: safeText("affirmation", 100),
+      scene: safeText("scene", 180),
+      action: safeText("action", 120),
+      complete: rawGoal.complete === true
+    };
+  });
+}
+
+async function importBoard(event) {
+  const input = event.currentTarget;
+  const file = input.files && input.files[0];
+  if (!file) return;
+
+  try {
+    if (file.size > 15 * 1024 * 1024) {
+      throw new Error("The backup is larger than 15 MB. Choose a smaller JSON backup.");
+    }
+    const payload = JSON.parse(await file.text());
+    const importedGoals = normalizeImportedGoals(payload);
+    const previousGoals = goals;
+    goals = importedGoals;
+
+    if (!saveGoals()) {
+      goals = previousGoals;
+      renderBoard();
+      return;
+    }
+
+    renderBoard();
+    showToast("Backup restored. Your six visions are back.");
+  } catch (error) {
+    console.error("Could not import vision board backup.", error);
+    showToast(error.message || "Import failed. Please choose a valid JSON backup.");
+  } finally {
+    input.value = "";
+  }
+}
+
+function resetBoard() {
+  const confirmed = window.confirm(
+    "Restore the original six vision cards? This replaces your current edits, custom photos, order, and completion progress. Export a backup first if you may need them."
+  );
+  if (!confirmed) return;
+
+  const previousGoals = goals;
+  goals = starterGoals.map((goal) => ({ ...goal, complete: false }));
+  if (!saveGoals()) {
+    goals = previousGoals;
+    renderBoard();
+    return;
+  }
+
+  renderBoard();
+  showToast("Starter vision board restored.");
 }
 
 function compressImageFile(file) {

@@ -12,6 +12,8 @@ An interactive, responsive 2027 vision board built with vanilla HTML, CSS, and J
 - Reorder cards with drag-and-drop or the up / down controls.
 - Automatically save edits and progress in browser `localStorage`.
 - Export a JSON backup of your board.
+- Import a previous JSON backup, including saved card order, completion state, text, and custom photos.
+- Reset the board to the original six starter cards with a confirmation step.
 - Upload a personal photo for any vision card; images are resized before being saved locally.
 - Download a 1080 × 1920 PNG phone wallpaper based on your current board.
 - Print-friendly layout.
@@ -42,12 +44,12 @@ Open the folder in VS Code and use the Live Server extension, or open `index.htm
 4. Use **MARK DONE** to track a completed milestone.
 5. Drag cards to rearrange them, or use the arrow controls in each card footer.
 6. Select the download icon in the top-right corner to export a JSON backup.
-7. Select **EDIT** on a card to upload your own JPG, PNG, or WebP photo, or restore its original photo.
-8. Select the phone icon in the top-right corner to download a 1080 × 1920 PNG wallpaper.
+7. Select the import icon to restore a previously exported JSON backup, including its card order, completion state, text, and embedded custom photos.
+8. Select **EDIT** on a card to upload your own JPG, PNG, or WebP photo, or restore its original photo.
+9. Select the phone icon in the top-right corner to download a 1080 × 1920 PNG wallpaper.
+10. Select the reset icon to restore all six starter cards. This replaces current edits and progress; export a backup first if you want to keep them.
 
-Photo uploads and edits are saved in the current browser's local storage. They are not automatically synced to other devices or included in the public GitHub Pages site.
-
-Your browser's saved data stays in that browser profile. Use the JSON export to keep a portable backup or move your content to another device.
+Photo uploads and edits are saved in the current browser's local storage. They are not automatically synced to other devices or included in the public GitHub Pages site. To move your board to another browser, export a JSON backup from the first browser and import that file in the second browser.
 
 ## Images and fonts
 

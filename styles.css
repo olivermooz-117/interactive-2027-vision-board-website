@@ -292,3 +292,9 @@ h2 { margin: 0; font-size: clamp(29px, 4vw, 44px); line-height: 1.12; font-weigh
 @media print {
   #download-wallpaper-button { display: none !important; }
 }
+
+/* VISION BOARD V3 — portable backup restore and reset */
+@media (max-width: 680px) {
+  .topbar-right { gap: 7px; }
+  .topbar-right .icon-button { width: 34px; height: 34px; }
+}
