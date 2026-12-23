@@ -116,6 +116,21 @@ h2 { margin: 0; font-size: clamp(29px, 4vw, 44px); line-height: 1.12; font-weigh
 .progress-track { height: 4px; margin-top: 11px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.1); }
 .progress-track span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--blue), var(--gold-bright)); border-radius: inherit; transition: width .35s ease; }
 .progress-caption { display: block; margin-top: 8px; color: var(--muted-2); font-size: 12px; letter-spacing: .04em; }
+.completion-reset-button {
+  display: inline-flex;
+  margin-top: 10px;
+  padding: 5px 0;
+  color: #c0c7d1;
+  background: transparent;
+  border: 0;
+  font: 600 12px var(--font-body);
+  text-decoration: underline;
+  text-decoration-color: rgba(192, 199, 209, .45);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.completion-reset-button:hover { color: var(--gold-bright); }
+.completion-reset-button[hidden] { display: none !important; }
 
 .vision-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .vision-card { position: relative; min-width: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .22s, transform .22s, box-shadow .22s; }

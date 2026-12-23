@@ -49,24 +49,24 @@ const starterGoals = [
   {
     id: "global",
     category: "TRAVEL & ADVENTURE",
-    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=78",
-    imageAlt: "A mountain landscape with a winding route toward the horizon",
-    imageCaption: "EXPLORE WITH INTENTION",
-    title: "Explore beyond my usual routes",
-    affirmation: "I make room for experiences that broaden my world.",
-    scene: "I’m exploring a new place, learning from its people and culture, and returning with fresh perspective, meaningful memories, and stories worth keeping.",
-    action: "Choose one realistic destination, set a travel budget, and research transport and accommodation."
+    image: "https://images.unsplash.com/photo-1789523381431-6a3b85ee0e22?auto=format&fit=crop&w=800&q=78",
+    imageAlt: "A traveler with a backpack looking toward a mountain lake",
+    imageCaption: "EXPLORE NEW HORIZONS",
+    title: "Explore new places and cultures",
+    affirmation: "I stay curious, open, and ready to explore.",
+    scene: "I’m visiting places beyond my usual routine, discovering local food, landscapes, history, and culture, and making meaningful memories along the way.",
+    action: "Choose one destination, set a realistic travel budget, and plan the first trip or day experience."
   },
   {
     id: "growth",
     category: "HEALTH & WELLBEING",
-    image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=78",
-    imageAlt: "A person exercising as part of a fitness routine",
-    imageCaption: "ENERGY FOR THE LONG RUN",
-    title: "A healthy, sustainable routine",
-    affirmation: "I care for the energy behind every ambition.",
-    scene: "I’m building a routine that includes regular movement, nourishing meals, good sleep, and time to recover. I feel stronger, more focused, and consistent without chasing perfection.",
-    action: "Schedule three movement sessions, protect a consistent sleep window, and review how I feel each week."
+    image: "https://images.unsplash.com/photo-1631899477678-9d3c5aeded2d?auto=format&fit=crop&w=800&q=78",
+    imageAlt: "A person jogging along a tree-lined park path",
+    imageCaption: "MOVE WELL. REST WELL.",
+    title: "Stronger, healthier, and well-rested",
+    affirmation: "I make my wellbeing part of the plan.",
+    scene: "I’m building a realistic routine with regular walks or workouts, enough sleep, balanced meals, and recovery time. I feel stronger and more energized while keeping the routine sustainable.",
+    action: "Schedule three movement sessions each week and protect a consistent bedtime."
   }
 ];
 
@@ -94,8 +94,9 @@ const legacyThemeDefaults = {
   }
 };
 
+
 function upgradeSavedGoals(saved) {
-  return saved.map((savedGoal) => {
+  const legacyUpgraded = saved.map((savedGoal) => {
     const starter = starterGoals.find(
       (goal) => goal.id === savedGoal.id
     );
@@ -115,7 +116,107 @@ function upgradeSavedGoals(saved) {
 
     return upgraded;
   });
+
+  const migrationKey = "vision-board-2027-travel-health-migration-v1";
+
+  try {
+    if (localStorage.getItem(migrationKey) === "done") {
+      return legacyUpgraded;
+    }
+
+    const themeUpdates = {
+      global: {
+        category: "TRAVEL & ADVENTURE",
+        image: "https://images.unsplash.com/photo-1789523381431-6a3b85ee0e22?auto=format&fit=crop&w=800&q=78",
+        imageAlt: "A traveler with a backpack looking toward a mountain lake",
+        imageCaption: "EXPLORE NEW HORIZONS",
+        title: "Explore new places and cultures",
+        affirmation: "I stay curious, open, and ready to explore.",
+        scene: "I’m visiting places beyond my usual routine, discovering local food, landscapes, history, and culture, and making meaningful memories along the way.",
+        action: "Choose one destination, set a realistic travel budget, and plan the first trip or day experience."
+      },
+      growth: {
+        category: "HEALTH & WELLBEING",
+        image: "https://images.unsplash.com/photo-1631899477678-9d3c5aeded2d?auto=format&fit=crop&w=800&q=78",
+        imageAlt: "A person jogging along a tree-lined park path",
+        imageCaption: "MOVE WELL. REST WELL.",
+        title: "Stronger, healthier, and well-rested",
+        affirmation: "I make my wellbeing part of the plan.",
+        scene: "I’m building a realistic routine with regular walks or workouts, enough sleep, balanced meals, and recovery time. I feel stronger and more energized while keeping the routine sustainable.",
+        action: "Schedule three movement sessions each week and protect a consistent bedtime."
+      }
+    };
+
+    const oldImageIds = {
+      global: [
+        "photo-1521737711867-e3b97375f902",
+        "photo-1464822759023-fed622ff2c3b"
+      ],
+      growth: [
+        "photo-1500530855697-b586d89ba3ee",
+        "photo-1517836357463-d25dfeac3438"
+      ]
+    };
+
+    const migrated = legacyUpgraded.map((goal) => {
+      const update = themeUpdates[goal.id];
+
+      if (!update) return goal;
+
+      const oldPhotos = oldImageIds[goal.id] || [];
+      const hasOldStarterPhoto =
+        typeof goal.image === "string" &&
+        oldPhotos.some((photoId) => goal.image.includes(photoId));
+
+      const migrated = {
+        ...goal,
+        category: update.category,
+        image: hasOldStarterPhoto ? update.image : goal.image,
+        imageAlt: hasOldStarterPhoto ? update.imageAlt : goal.imageAlt,
+        imageCaption: update.imageCaption
+      };
+
+      // Update only the exact previous shared-board wording.
+      // Preserve any other custom text written by the owner.
+      const previousText = {
+        global: {
+          title: "International opportunities",
+          affirmation: "I make room for experiences that broaden my world.",
+          scene: "I’m collaborating with an international engineering team, contributing across time zones, and exploring places I once only saved in a folder.",
+          action: "Build a strong professional network and apply beyond my immediate market."
+        },
+        growth: {
+          title: "A life with balance",
+          affirmation: "I care for the energy behind every ambition.",
+          scene: "I’m living with more energy and intention — making room for movement, rest, learning, and the people who make life meaningful.",
+          action: "Protect a simple weekly routine for health, focus, and connection."
+        }
+      };
+
+      for (const field of ["title", "affirmation", "scene", "action"]) {
+        if (goal[field] === previousText[goal.id][field]) {
+          migrated[field] = update[field];
+        }
+      }
+
+      return migrated;
+    });
+
+    // Persist the migration before recording it as complete.
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+    localStorage.setItem(migrationKey, "done");
+
+    return migrated;
+  } catch (error) {
+    console.warn(
+      "Could not persist the Travel and Health theme migration.",
+      error
+    );
+
+    return legacyUpgraded;
+  }
 }
+
 
 const grid = document.querySelector("#vision-grid");
 const dialog = document.querySelector("#edit-dialog");
@@ -233,6 +334,14 @@ function updateProgress() {
 
   document.querySelector("#progress-caption").textContent =
     captions[completeCount];
+
+  const clearCompletionButton = document.querySelector(
+    "#clear-completions-button"
+  );
+
+  if (clearCompletionButton) {
+    clearCompletionButton.hidden = completeCount === 0;
+  }
 }
 
 function bindCardEvents() {
@@ -315,6 +424,42 @@ function toggleComplete(id) {
     goal.complete
       ? "Milestone marked complete. Keep going!"
       : "Milestone moved back to in progress."
+  );
+}
+
+
+function clearCompletionMarks() {
+  const completedCount = goals.filter(
+    (goal) => goal.complete
+  ).length;
+
+  if (completedCount === 0) return;
+
+  const confirmed = window.confirm(
+    "Mark all completed vision goals as in progress? " +
+    "Your goal text, photos, card order, monthly milestones, " +
+    "and weekly actions will be kept."
+  );
+
+  if (!confirmed) return;
+
+  const previousGoals = goals;
+
+  goals = goals.map((goal) => ({
+    ...goal,
+    complete: false
+  }));
+
+  if (!saveGoals()) {
+    goals = previousGoals;
+    renderBoard();
+    return;
+  }
+
+  renderBoard();
+
+  showToast(
+    "All vision goals are back in progress. Your milestones and weekly actions were kept."
   );
 }
 
@@ -544,6 +689,11 @@ document.querySelector("#import-file").addEventListener(
 document.querySelector("#reset-board-button").addEventListener(
   "click",
   resetBoard
+);
+
+document.querySelector("#clear-completions-button").addEventListener(
+  "click",
+  clearCompletionMarks
 );
 
 document.querySelector("#edit-image").addEventListener(

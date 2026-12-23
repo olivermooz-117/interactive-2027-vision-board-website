@@ -10,6 +10,8 @@ An interactive, responsive 2027 vision board built with vanilla HTML, CSS, and J
 - Edit each theme, future scene, affirmation, and next step.
 - Mark milestones as complete and track progress across the board.
 - Reorder cards with drag-and-drop or the up / down controls.
+- Keep the board balanced across career, AI / machine learning, portfolio, financial growth, travel / adventure, and health / wellbeing.
+- Clear goal completion marks with a confirmation when imported progress needs correction; monthly milestones and weekly actions are preserved.
 - Automatically save edits and progress in browser `localStorage`.
 - Export a JSON backup of your board.
 - Import a previous JSON backup, including saved card order, completion state, text, and custom photos.
