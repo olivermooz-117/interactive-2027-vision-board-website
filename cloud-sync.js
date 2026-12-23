@@ -49,7 +49,7 @@
       const element = $(selector);
       if (element) element.disabled = disabled;
     };
-    ["#account-login-button", "#account-signup-button", "#account-mode-login", "#account-mode-signup", "#account-forgot-password"].forEach((selector) => setDisabled(selector, value));
+    ["#account-login-button", "#account-forgot-password"].forEach((selector) => setDisabled(selector, value));
     setDisabled("#account-submit", value || !supabaseReady);
     setDisabled("#account-signout-button", value || !signedIn || !supabaseReady);
     setDisabled("#cloud-save-button", value || !signedIn || !supabaseReady);
@@ -64,25 +64,19 @@
   }
 
   function setAuthMode(nextMode, preserveStatus = false) {
-    if (!["login", "signup", "recovery"].includes(nextMode)) nextMode = "login";
+    if (!["login", "recovery"].includes(nextMode)) nextMode = "login";
     authMode = nextMode;
-    const isSignup = nextMode === "signup";
     const isRecovery = nextMode === "recovery";
-    const confirmRequired = isSignup || isRecovery;
 
-    $("#account-dialog-title").textContent = isSignup ? "Create your account." : isRecovery ? "Choose a new password." : "Welcome back.";
-    $("#account-dialog-copy").textContent = isSignup
-      ? "Create an account to save your 2027 board across devices."
-      : isRecovery
-        ? "Choose a new password for your account."
-        : "Log in to access your account’s saved board.";
+    $("#account-dialog-title").textContent = isRecovery
+      ? "Choose a new password."
+      : "Welcome back.";
+    $("#account-dialog-copy").textContent = isRecovery
+      ? "Choose a new password for your account."
+      : "Log in to access your account’s saved board.";
 
-    if (authModeSwitch) authModeSwitch.hidden = isRecovery;
-    const loginTab = $("#account-mode-login");
-    const signupTab = $("#account-mode-signup");
-    if (loginTab) loginTab.setAttribute("aria-pressed", String(nextMode === "login"));
-    if (signupTab) signupTab.setAttribute("aria-pressed", String(isSignup));
-    if (authConfirmWrap) authConfirmWrap.hidden = !confirmRequired;
+    if (authConfirmWrap) authConfirmWrap.hidden = !isRecovery;
+
     // A recovery link already authenticates the user. Do not require their email again.
     const emailLabel = document.querySelector('label[for="account-email"]');
     if (authEmail) {
@@ -90,26 +84,33 @@
       authEmail.hidden = isRecovery;
     }
     if (emailLabel) emailLabel.hidden = isRecovery;
+
     if (authConfirm) {
-      authConfirm.required = confirmRequired;
+      authConfirm.required = isRecovery;
       authConfirm.value = "";
     }
+
     if (authPassword) {
       authPassword.value = "";
-      authPassword.autocomplete = nextMode === "login" ? "current-password" : "new-password";
-      authPassword.placeholder = isRecovery ? "Enter your new password" : "At least 8 characters";
+      authPassword.autocomplete = isRecovery ? "new-password" : "current-password";
+      authPassword.placeholder = isRecovery
+        ? "Enter your new password"
+        : "At least 8 characters";
     }
-    if (authSubmit) authSubmit.textContent = isSignup ? "Create account" : isRecovery ? "Update password" : "Log in";
+
+    if (authSubmit) {
+      authSubmit.textContent = isRecovery ? "Update password" : "Log in";
+    }
+
     const forgotButton = $("#account-forgot-password");
-    if (forgotButton) forgotButton.hidden = isSignup || isRecovery;
+    if (forgotButton) forgotButton.hidden = isRecovery;
+
     if (!preserveStatus) {
       setAccountStatus(!supabaseReady
         ? "Account access is not configured yet. Check supabase-config.js and the Supabase project settings."
-        : isSignup
-          ? "Use a valid email and a password of at least 8 characters."
-          : isRecovery
-            ? "Use a new password of at least 8 characters."
-            : "Your board continues to work locally without an account.");
+        : isRecovery
+          ? "Use a new password of at least 8 characters."
+          : "Your board continues to work locally without an account.");
     }
   }
 
@@ -245,6 +246,10 @@
       setAccountStatus("Supabase Auth is not ready. Check the project URL, publishable key, and CDN connection.", true);
       return;
     }
+    if (authMode !== "login" && authMode !== "recovery") {
+      setAccountStatus("Public registration is disabled for this private workspace.", true);
+      return;
+    }
     const email = authEmail.value.trim();
     const password = authPassword.value;
     if (authMode !== "recovery" && (!email || !authEmail.checkValidity())) {
@@ -257,7 +262,7 @@
       authPassword.focus();
       return;
     }
-    if ((authMode === "signup" || authMode === "recovery") && password !== authConfirm.value) {
+    if (authMode === "recovery" && password !== authConfirm.value) {
       setAccountStatus("The passwords do not match. Check both password fields.", true);
       authConfirm.focus();
       return;
@@ -270,25 +275,6 @@
         updateSession(data.session);
         authDialog.close();
         setStatus("Signed in successfully. Save or restore your board from the cloud panel.");
-        return;
-      }
-      if (authMode === "signup") {
-        const { data, error } = await client.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: authRedirectUrl() }
-        });
-        if (error) throw error;
-        if (data.session) {
-          updateSession(data.session);
-          authDialog.close();
-          setStatus("Your account was created and you are signed in. Save your board to the cloud when ready.");
-        } else {
-          setAuthMode("login", true);
-          authPassword.value = "";
-          authConfirm.value = "";
-          setAccountStatus("Account registration was received. Check your email and follow the confirmation link before logging in. If no email arrives, check your Supabase SMTP and redirect settings.");
-        }
         return;
       }
       if (authMode === "recovery") {
@@ -372,9 +358,6 @@
 
   function wireButtons() {
     $("#account-login-button").addEventListener("click", () => openAccountDialog("login"));
-    $("#account-signup-button").addEventListener("click", () => openAccountDialog("signup"));
-    $("#account-mode-login").addEventListener("click", () => setAuthMode("login"));
-    $("#account-mode-signup").addEventListener("click", () => setAuthMode("signup"));
     authForm.addEventListener("submit", submitAccountForm);
     $("#account-forgot-password").addEventListener("click", sendPasswordReset);
     $("#account-close-button").addEventListener("click", () => authDialog.close());
@@ -419,7 +402,7 @@
       const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       if (params.get("type") === "recovery") openAccountDialog("recovery");
     }).catch((error) => setStatus(error.message || "Could not check the Supabase session.", true));
-    setStatus("Supabase is configured. Use Log in or Sign up in the top-right corner.");
+    setStatus("Supabase is configured. Use Log in in the top-right corner.");
   }
 
   window.VisionCloud = { renderCommandCenter, openAccountDialog, getSession: () => session };

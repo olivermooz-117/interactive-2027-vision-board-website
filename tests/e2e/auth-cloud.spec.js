@@ -5,34 +5,20 @@ test.beforeEach(async ({ page }) => {
   await prepareApp(page);
 });
 
-test("top-right Log in and Sign up buttons open the matching account dialog modes", async ({ page }) => {
+test("private account interface exposes login but no public registration", async ({ page }) => {
   await expect(page.locator("#account-login-button")).toBeVisible();
-  await expect(page.locator("#account-signup-button")).toBeVisible();
-  await page.locator("#account-signup-button").click();
-  await expect(page.locator("#account-dialog")).toBeVisible();
-  await expect(page.locator("#account-dialog-title")).toContainText("Create your account");
-  await expect(page.locator("#account-confirm-wrap")).toBeVisible();
-  await page.locator("#account-close-button").click();
+  await expect(page.locator("#account-signup-button")).toHaveCount(0);
+  await expect(page.locator("#account-mode-switch")).toHaveCount(0);
+
   await page.locator("#account-login-button").click();
+  await expect(page.locator("#account-dialog")).toBeVisible();
   await expect(page.locator("#account-dialog-title")).toContainText("Welcome back");
   await expect(page.locator("#account-confirm-wrap")).toBeHidden();
-});
 
-test("sign-up validates matching passwords and sends a registration request", async ({ page }) => {
-  await page.locator("#account-signup-button").click();
-  await page.locator("#account-email").fill("new-user@example.com");
-  await page.locator("#account-password").fill("StrongTestPassword123!");
-  await page.locator("#account-confirm-password").fill("DifferentTestPassword123!");
-  await page.locator("#account-submit").click();
-  await expect(page.locator("#account-status")).toContainText("passwords do not match");
-  expect(await page.evaluate(() => window.__visionBoardSupabaseTest.calls.some((call) => call.method === "signUp"))).toBe(false);
-
-  await page.locator("#account-confirm-password").fill("StrongTestPassword123!");
-  await page.locator("#account-submit").click();
-  await expect(page.locator("#account-status")).toContainText("Check your email");
-  const signupCall = await page.evaluate(() => window.__visionBoardSupabaseTest.calls.find((call) => call.method === "signUp"));
-  expect(signupCall.args.email).toBe("new-user@example.com");
-  expect(signupCall.args.options.emailRedirectTo).toContain("127.0.0.1:4173");
+  const registrationCalls = await page.evaluate(() =>
+    window.__visionBoardSupabaseTest.calls.filter((call) => call.method === "signUp")
+  );
+  expect(registrationCalls).toHaveLength(0);
 });
 
 test("login, signed-in header, and sign-out update account state", async ({ page }) => {

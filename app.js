@@ -451,6 +451,19 @@ document.querySelector("#cancel-edit").addEventListener(
   closeEditor
 );
 
+
+const planningWorkspaceLink = document.querySelector(
+  '.workspace-nav a[href="#workspace-tools"]'
+);
+const planningWorkspace = document.querySelector("#workspace-tools");
+
+if (planningWorkspaceLink && planningWorkspace) {
+  planningWorkspaceLink.addEventListener("click", () => {
+    // Open before the browser performs its native fragment navigation.
+    planningWorkspace.open = true;
+  });
+}
+
 document.querySelector("#print-button").addEventListener(
   "click",
   () => window.print()
@@ -924,6 +937,26 @@ function drawCoverImage(
   );
 }
 
+function wrapWallpaperText(context, value, maxWidth) {
+  const words = String(value || "").trim().split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+
+  for (const word of words) {
+    const candidate = line ? `${line} ${word}` : word;
+
+    if (line && context.measureText(candidate).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+
+  if (line) lines.push(line);
+  return lines;
+}
+
 function drawWrappedText(
   context,
   value,
@@ -931,42 +964,35 @@ function drawWrappedText(
   y,
   maxWidth,
   lineHeight,
-  maxLines = 2
+  maxLines = 2,
+  minFontSize = 11
 ) {
-  const words = String(value || "").split(/\s+/);
-  const lines = [];
+  const originalFont = context.font;
+  const fontMatch = originalFont.match(/(\d+(?:\.\d+)?)px/);
+  const originalSize = fontMatch ? Number(fontMatch[1]) : 15;
+  let fontSize = originalSize;
+  let lines = [];
 
-  let line = "";
+  // Reduce the font slightly when necessary instead of dropping words.
+  while (true) {
+    context.font = fontMatch
+      ? originalFont.replace(fontMatch[0], `${fontSize}px`)
+      : originalFont;
 
-  for (const word of words) {
-    const candidate = line
-      ? `${line} ${word}`
-      : word;
+    lines = wrapWallpaperText(context, value, maxWidth);
 
-    if (
-      line &&
-      context.measureText(candidate).width > maxWidth
-    ) {
-      lines.push(line);
-      line = word;
-
-      if (lines.length >= maxLines) break;
-    } else {
-      line = candidate;
-    }
+    if (lines.length <= maxLines || fontSize <= minFontSize) break;
+    fontSize -= 1;
   }
 
-  if (line && lines.length < maxLines) {
-    lines.push(line);
-  }
-
-  lines.slice(0, maxLines).forEach((text, index) => {
-    context.fillText(
-      text,
-      x,
-      y + index * lineHeight
-    );
+  // The editor's text limits and the wallpaper's available space are sized
+  // to fit these lines. Never silently discard the remainder of a sentence.
+  lines.forEach((line, index) => {
+    context.fillText(line, x, y + index * lineHeight);
   });
+
+  context.font = originalFont;
+  return lines.length;
 }
 
 async function downloadWallpaper() {
@@ -1044,13 +1070,13 @@ async function downloadWallpaper() {
     context.stroke();
 
     const margin = 64;
-    const gap = 20;
+    const gap = 16;
 
     const cardWidth =
       (canvas.width - margin * 2 - gap) / 2;
 
-    const cardHeight = 360;
-    const imageHeight = 176;
+    const cardHeight = 380;
+    const imageHeight = 145;
     const startY = 570;
 
     goals.forEach((goal, index) => {
@@ -1137,10 +1163,11 @@ async function downloadWallpaper() {
         context,
         goal.title,
         x + 22,
-        y + imageHeight + 38,
+        y + imageHeight + 34,
         cardWidth - 44,
-        28,
-        2
+        26,
+        2,
+        22
       );
 
       context.fillStyle = "#f1d08b";
@@ -1150,10 +1177,11 @@ async function downloadWallpaper() {
         context,
         `“${goal.affirmation}”`,
         x + 22,
-        y + imageHeight + 96,
+        y + imageHeight + 92,
         cardWidth - 44,
-        18,
-        2
+        17,
+        3,
+        12
       );
 
       context.fillStyle = "#aeb3bd";
@@ -1163,10 +1191,11 @@ async function downloadWallpaper() {
         context,
         goal.scene,
         x + 22,
-        y + imageHeight + 137,
+        y + imageHeight + 151,
         cardWidth - 44,
-        19,
-        2
+        15,
+        5,
+        11
       );
 
       context.restore();
@@ -1178,7 +1207,7 @@ async function downloadWallpaper() {
         context.fillText(
           "✓ COMPLETE",
           x + cardWidth - 112,
-          y + imageHeight + 28
+          y + 34
         );
       }
     });

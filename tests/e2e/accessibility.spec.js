@@ -45,7 +45,7 @@ test("keeps the main content and account controls usable at a mobile viewport", 
   await prepareApp(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("#account-login-button")).toBeVisible();
-  await expect(page.locator("#account-signup-button")).toBeVisible();
+  await expect(page.locator("#account-signup-button")).toHaveCount(0);
   await expect(page.locator(".vision-card")).toHaveCount(6);
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,

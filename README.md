@@ -148,17 +148,21 @@ Cloud sync stores one JSON snapshot per account, including the six goals (and th
 The included `supabase/schema.sql` is the security boundary for database access. Do not remove its Row Level Security policies. For production use, verify your Supabase Auth email confirmation and URL settings before sharing the app.
 
 
-## Public accounts and Supabase authentication (V8)
+## Private owner account and Supabase authentication (V10)
 
-The top-right **Log in** and **Sign up** actions use Supabase Auth email/password accounts. To allow visitors to register:
+The account interface is owner-only. Visitors can use the local vision board, but the website does not expose a public registration flow. The top-right **Log in** action is for the account you created as the owner.
 
-1. In Supabase, open **Authentication → Sign In / Providers** and enable **Allow new users to sign up**.
-2. Keep **Confirm email** enabled for a public app. Add the deployed GitHub Pages URL to **Authentication → URL Configuration → Redirect URLs**. The app passes the current site URL as the email confirmation and password recovery redirect.
-3. Configure a custom SMTP provider before inviting the public. Supabase's default email sender is for testing and is restricted to project-team addresses with a low send limit. Do not disable email verification just to bypass delivery setup.
-4. Before promoting public registration, add a CAPTCHA widget (hCaptcha or Cloudflare Turnstile) to the signup and password-reset forms, pass its token to Supabase Auth, and review Auth rate limits. This patch does not include a CAPTCHA provider/site key because those credentials must be created in your own provider account.
-5. Keep the database RLS policies in `supabase/schema.sql`. They restrict each cloud snapshot to the authenticated user's own `auth.uid()`.
+### Supabase configuration
 
-**Important local-first behavior:** creating an account does not automatically upload or isolate the board already stored in the current browser. Each user must explicitly choose **Save to cloud** or **Restore from cloud**. Signing out does not erase local browser storage, so do not use the same browser profile for sensitive boards on a shared computer. Never put a Supabase service-role key in this static website; only the public publishable/anon key belongs in `supabase-config.js`.
+1. In Supabase, open **Authentication → Sign In / Providers** and turn **Allow new users to sign up** off.
+2. Keep email confirmation enabled for the owner account and retain the correct GitHub Pages site URL and redirect URL in **Authentication → URL Configuration**.
+3. Keep the database Row Level Security policies in `supabase/schema.sql`. They restrict each cloud snapshot to its authenticated owner.
+4. Existing owner accounts can continue to log in. Password recovery remains available.
+5. Never put a Supabase service-role key in this static website; only the public publishable/anon key belongs in `supabase-config.js`.
+
+Removing the registration controls from the website is a user-interface safeguard. Turning off **Allow new users to sign up** in Supabase is the provider-side safeguard that prevents visitors from registering through the public Auth API.
+
+Local browser storage remains available without signing in. Cloud snapshots are saved and restored only through explicit owner actions.
 
 ## Automated quality gate (V9)
 

@@ -6,6 +6,19 @@ test.beforeEach(async ({ page }) => {
   await openWorkspace(page);
 });
 
+test("Planning workspace navigation opens the collapsed workspace", async ({ page }) => {
+  const workspace = page.locator("#workspace-tools");
+  await workspace.evaluate((element) => {
+    element.open = false;
+  });
+  await expect(workspace).not.toHaveAttribute("open", "");
+
+  await page.locator('.workspace-nav a[href="#workspace-tools"]').click();
+
+  await expect(workspace).toHaveAttribute("open", "");
+  await expect(page.locator("#command-center")).toBeVisible();
+});
+
 test("adds, completes, filters, and deletes a monthly milestone", async ({ page }) => {
   const month = await planningMonth(page);
   await page.locator("#milestone-goal").selectOption("career");

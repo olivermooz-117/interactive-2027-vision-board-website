@@ -50,7 +50,6 @@
       <input id="import-file" type="file" accept=".json,application/json" hidden>
       <div class="account-auth-actions" id="account-auth-actions" aria-label="Account access">
         <button class="account-button account-login-button" id="account-login-button" type="button">Log in</button>
-        <button class="account-button account-signup-button" id="account-signup-button" type="button">Sign up</button>
       </div>
       <div class="account-signed-in" id="account-signed-in" hidden>
         <span class="account-email-label" id="account-email-label">Signed in</span>
@@ -136,7 +135,7 @@
       <div class="cloud-sync-layout">
         <article class="cloud-sync-panel">
           <div class="analytics-panel-heading"><div><span class="panel-overline">OPTIONAL CLOUD ACCOUNT</span><h3>Sync across your devices</h3></div><span class="cloud-mode-pill" id="cloud-mode-pill">LOCAL MODE</span></div>
-          <p class="cloud-sync-intro">Use the Log in or Sign up buttons in the top-right corner. After signing in, save this device’s board to your account or restore your account snapshot on another device. Sync is always manual.</p>
+          <p class="cloud-sync-intro">Use the Log in button in the top-right corner. After signing in, save this device’s board to your account or restore your account snapshot on another device. Sync is always manual.</p>
           <div class="cloud-account-row"><span id="cloud-account-label">Not connected</span><span id="cloud-sync-status" role="status" aria-live="polite">Local-only mode is ready.</span></div>
           <div class="cloud-sync-actions">
             <button class="primary-button" id="cloud-save-button" type="button" disabled>Save to cloud ↗</button>
@@ -361,10 +360,6 @@
         <p class="account-dialog-copy" id="account-dialog-copy">Log in to access your account’s saved board.</p>
       </div>
       <button class="icon-button close-button" id="account-close-button" type="button" aria-label="Close account dialog">×</button>
-    </div>
-    <div class="account-mode-switch" id="account-mode-switch" role="group" aria-label="Choose account action">
-      <button id="account-mode-login" type="button" aria-pressed="true">Log in</button>
-      <button id="account-mode-signup" type="button" aria-pressed="false">Sign up</button>
     </div>
     <form id="account-form" novalidate>
       <label for="account-email">Email address</label>
