@@ -48,6 +48,31 @@ const starterGoals = [
   },
   {
     id: "global",
+    category: "TRAVEL & ADVENTURE",
+    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=78",
+    imageAlt: "A mountain landscape with a winding route toward the horizon",
+    imageCaption: "EXPLORE WITH INTENTION",
+    title: "Explore beyond my usual routes",
+    affirmation: "I make room for experiences that broaden my world.",
+    scene: "I’m exploring a new place, learning from its people and culture, and returning with fresh perspective, meaningful memories, and stories worth keeping.",
+    action: "Choose one realistic destination, set a travel budget, and research transport and accommodation."
+  },
+  {
+    id: "growth",
+    category: "HEALTH & WELLBEING",
+    image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=78",
+    imageAlt: "A person exercising as part of a fitness routine",
+    imageCaption: "ENERGY FOR THE LONG RUN",
+    title: "A healthy, sustainable routine",
+    affirmation: "I care for the energy behind every ambition.",
+    scene: "I’m building a routine that includes regular movement, nourishing meals, good sleep, and time to recover. I feel stronger, more focused, and consistent without chasing perfection.",
+    action: "Schedule three movement sessions, protect a consistent sleep window, and review how I feel each week."
+  }
+];
+
+
+const legacyThemeDefaults = {
+  global: {
     category: "GLOBAL OPPORTUNITY",
     image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=800&q=78",
     imageAlt: "A diverse team collaborating around a table",
@@ -57,8 +82,7 @@ const starterGoals = [
     scene: "I’m contributing to an international engineering team, communicating confidently across time zones, and growing a global professional network.",
     action: "Maintain a shortlist of ten suitable international roles and send three tailored applications each week."
   },
-  {
-    id: "growth",
+  growth: {
     category: "PERSONAL GROWTH",
     image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=78",
     imageAlt: "A wide open landscape at sunrise",
@@ -68,7 +92,30 @@ const starterGoals = [
     scene: "My week has protected time for focused learning, movement, rest, and relationships, so ambition stays sustainable.",
     action: "Plan three focused learning blocks, regular movement, and genuine rest into every week."
   }
-];
+};
+
+function upgradeSavedGoals(saved) {
+  return saved.map((savedGoal) => {
+    const starter = starterGoals.find(
+      (goal) => goal.id === savedGoal.id
+    );
+
+    if (!starter) return savedGoal;
+
+    const upgraded = { ...starter, ...savedGoal };
+    const oldDefaults = legacyThemeDefaults[savedGoal.id];
+
+    if (oldDefaults) {
+      for (const [field, oldValue] of Object.entries(oldDefaults)) {
+        if (savedGoal[field] === oldValue) {
+          upgraded[field] = starter[field];
+        }
+      }
+    }
+
+    return upgraded;
+  });
+}
 
 const grid = document.querySelector("#vision-grid");
 const dialog = document.querySelector("#edit-dialog");
@@ -88,7 +135,7 @@ function loadGoals() {
         starterGoals.some((starter) => starter.id === goal.id)
       );
 
-      if (valid) return saved;
+      if (valid) return upgradeSavedGoals(saved);
     }
   } catch (error) {
     console.warn(
@@ -477,6 +524,11 @@ document.querySelector("#export-button").addEventListener(
 document.querySelector("#download-wallpaper-button").addEventListener(
   "click",
   downloadWallpaper
+);
+
+document.querySelector("#download-social-board-button").addEventListener(
+  "click",
+  downloadSocialBoard
 );
 
 document.querySelector("#import-button").addEventListener(
@@ -1258,6 +1310,270 @@ async function downloadWallpaper() {
     showToast(
       error.message ||
       "Wallpaper export failed. Try again in a moment."
+    );
+  } finally {
+    button.disabled = false;
+  }
+}
+
+
+async function downloadSocialBoard() {
+  const button = document.querySelector(
+    "#download-social-board-button"
+  );
+
+  button.disabled = true;
+  showToast("Preparing your 4:5 social image…");
+
+  try {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+
+    const context = canvas.getContext("2d");
+
+    if (!context) {
+      throw new Error("Canvas export is not available in this browser.");
+    }
+
+    const images = await Promise.all(
+      goals.map((goal) => loadWallpaperImage(goal.image))
+    );
+
+    context.fillStyle = "#111318";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+
+    const glow = context.createRadialGradient(
+      850, 160, 10, 850, 160, 620
+    );
+    glow.addColorStop(0, "rgba(75, 120, 220, 0.23)");
+    glow.addColorStop(1, "rgba(17, 19, 24, 0)");
+
+    context.fillStyle = glow;
+    context.fillRect(0, 0, canvas.width, 540);
+
+    context.fillStyle = "#f1d08b";
+    context.font = "800 88px Manrope, sans-serif";
+    context.fillText("2027", 48, 104);
+
+    context.fillStyle = "#f2f1ec";
+    context.font = "700 29px Manrope, sans-serif";
+    context.fillText("THE YEAR I LEVEL UP", 53, 151);
+
+    context.fillStyle = "#c0c7d1";
+    context.font = "600 15px 'DM Sans', sans-serif";
+    context.fillText(
+      "DREAM BIG. BUILD CONSISTENTLY. MAKE IT HAPPEN.",
+      54,
+      190
+    );
+
+    context.fillStyle = "#8f99aa";
+    context.font = "600 12px 'DM Mono', monospace";
+    context.textAlign = "right";
+    context.fillText("SIX AREAS. ONE INTENTIONAL YEAR.", 1032, 190);
+    context.textAlign = "start";
+
+    context.strokeStyle = "rgba(236, 239, 246, 0.22)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(48, 214);
+    context.lineTo(1032, 214);
+    context.stroke();
+
+    const margin = 48;
+    const gap = 16;
+    const cardWidth = (canvas.width - margin * 2 - gap * 2) / 3;
+    const cardHeight = 500;
+    const imageHeight = 126;
+    const startY = 234;
+
+    goals.forEach((goal, index) => {
+      const column = index % 3;
+      const row = Math.floor(index / 3);
+      const x = margin + column * (cardWidth + gap);
+      const y = startY + row * (cardHeight + gap);
+
+      roundedRectPath(
+        context,
+        x,
+        y,
+        cardWidth,
+        cardHeight,
+        18
+      );
+
+      context.save();
+      context.clip();
+
+      context.fillStyle = "#1b1f27";
+      context.fillRect(x, y, cardWidth, cardHeight);
+
+      const image = images[index];
+
+      if (image) {
+        drawCoverImage(
+          context,
+          image,
+          x,
+          y,
+          cardWidth,
+          imageHeight
+        );
+      } else {
+        const fallback = context.createLinearGradient(
+          x,
+          y,
+          x + cardWidth,
+          y + imageHeight
+        );
+
+        fallback.addColorStop(0, "#26354b");
+        fallback.addColorStop(1, "#493b2a");
+
+        context.fillStyle = fallback;
+        context.fillRect(x, y, cardWidth, imageHeight);
+      }
+
+      const shade = context.createLinearGradient(
+        x,
+        y,
+        x,
+        y + imageHeight
+      );
+
+      shade.addColorStop(0, "rgba(6, 9, 14, 0.14)");
+      shade.addColorStop(1, "rgba(6, 9, 14, 0.66)");
+
+      context.fillStyle = shade;
+      context.fillRect(x, y, cardWidth, imageHeight);
+
+      context.fillStyle = "#f1d08b";
+      context.font = "600 11px 'DM Mono', monospace";
+      context.fillText(
+        String(goal.category || "VISION").toUpperCase().slice(0, 25),
+        x + 15,
+        y + 24
+      );
+
+      if (goal.complete) {
+        context.fillStyle = "#f1d08b";
+        context.font = "600 10px 'DM Mono', monospace";
+        context.textAlign = "right";
+        context.fillText("COMPLETE", x + cardWidth - 14, y + 24);
+        context.textAlign = "start";
+      }
+
+      context.fillStyle = "#f2f1ec";
+      context.font = "700 22px Manrope, sans-serif";
+
+      drawWrappedText(
+        context,
+        goal.title,
+        x + 16,
+        y + 158,
+        cardWidth - 32,
+        23,
+        2,
+        18
+      );
+
+      context.fillStyle = "#f1d08b";
+      context.font = "600 13px 'DM Sans', sans-serif";
+
+      drawWrappedText(
+        context,
+        "“" + goal.affirmation + "”",
+        x + 16,
+        y + 214,
+        cardWidth - 32,
+        16,
+        3,
+        11
+      );
+
+      context.fillStyle = "#c0c7d1";
+      context.font = "500 12px 'DM Sans', sans-serif";
+
+      drawWrappedText(
+        context,
+        goal.scene,
+        x + 16,
+        y + 274,
+        cardWidth - 32,
+        15,
+        5,
+        10
+      );
+
+      context.strokeStyle = "rgba(255, 255, 255, 0.12)";
+      context.lineWidth = 1;
+      context.beginPath();
+      context.moveTo(x + 16, y + 356);
+      context.lineTo(x + cardWidth - 16, y + 356);
+      context.stroke();
+
+      context.fillStyle = "#8eb4ff";
+      context.font = "600 10px 'DM Mono', monospace";
+      context.fillText("ONE NEXT STEP", x + 16, y + 380);
+
+      context.fillStyle = "#c0c7d1";
+      context.font = "500 11.5px 'DM Sans', sans-serif";
+
+      drawWrappedText(
+        context,
+        goal.action,
+        x + 16,
+        y + 403,
+        cardWidth - 32,
+        14,
+        6,
+        9.5
+      );
+
+      context.restore();
+    });
+
+    context.fillStyle = "#737d8c";
+    context.font = "600 12px 'DM Mono', monospace";
+    context.textAlign = "center";
+    context.fillText(
+      "FOCUS OVER NOISE  ·  PROGRESS OVER PERFECTION",
+      canvas.width / 2,
+      1310
+    );
+    context.textAlign = "start";
+
+    const blob = await new Promise((resolve) => {
+      canvas.toBlob(resolve, "image/png");
+    });
+
+    if (!blob) {
+      throw new Error("The browser could not create the social image.");
+    }
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "2027-vision-board-social-4x5.png";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+    showToast("Your 1080 × 1350 social image is ready.");
+  } catch (error) {
+    console.error("Could not export social image.", error);
+
+    showToast(
+      error.message || "Social image export failed. Try again."
     );
   } finally {
     button.disabled = false;

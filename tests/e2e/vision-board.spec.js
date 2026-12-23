@@ -8,7 +8,11 @@ test.beforeEach(async ({ page }) => {
 test("renders the six starter vision cards", async ({ page }) => {
   await expect(page.locator(".vision-card")).toHaveCount(6);
   await expect(page.locator("#progress-count")).toHaveText("0 / 6");
-  await expect(page.locator("#hero-title")).toContainText("level up");
+  await expect(page.locator("#hero-title")).toHaveText("2027");
+
+  const categories = await page.locator(".card-category").allTextContents();
+  expect(categories).toContain("HEALTH & WELLBEING");
+  expect(categories).toContain("TRAVEL & ADVENTURE");
 });
 
 test("edits a vision card and keeps the edit after reload", async ({ page }) => {
@@ -49,6 +53,14 @@ test("wallpaper control downloads a PNG file", async ({ page }) => {
   expect(download.suggestedFilename()).toMatch(/2027-vision-board-wallpaper\.png$/i);
 });
 
+
+test("social export downloads a 1080 by 1350 PNG file", async ({ page }) => {
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#download-social-board-button").click();
+
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("2027-vision-board-social-4x5.png");
+});
 
 test("Share portfolio creates a read-only share payload after confirmation", async ({ page }) => {
   page.once("dialog", (dialog) => dialog.accept());

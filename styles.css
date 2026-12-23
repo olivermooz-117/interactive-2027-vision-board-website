@@ -74,6 +74,13 @@ h1, h2, p { margin-top: 0; }
 h1, h2 { font-family: var(--font-display); letter-spacing: -.065em; }
 h1 { margin-bottom: 25px; font-size: clamp(58px, 7vw, 92px); line-height: .99; font-weight: 700; }
 h1 span, h2 span { color: var(--gold-bright); }
+.hero-tagline {
+  margin: -10px 0 22px;
+  color: #f2f1ec;
+  font: 700 clamp(19px, 2.4vw, 27px)/1.2 var(--font-display);
+  letter-spacing: .045em;
+}
+.hero-tagline span { color: var(--gold-bright); }
 .hero-intro { max-width: 430px; margin: 0; color: #a8adb7; font-size: 15px; line-height: 1.8; }
 .hero-actions { gap: 24px; margin-top: 34px; flex-wrap: wrap; }
 .primary-button { min-height: 48px; padding: 0 19px; display: inline-flex; align-items: center; justify-content: center; gap: 22px; color: #17181b; background: var(--gold-bright); border: 1px solid var(--gold-bright); border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .2s, transform .2s, box-shadow .2s; }
@@ -190,6 +197,7 @@ h2 { margin: 0; font-size: clamp(29px, 4vw, 44px); line-height: 1.12; font-weigh
   .edition { display: none; }
   .hero { min-height: 0; padding: 54px 0 48px; grid-template-columns: 1fr; gap: 34px; }
   h1 { font-size: clamp(60px, 16vw, 82px); }
+  .hero-tagline { margin-top: -7px; font-size: clamp(18px, 5vw, 23px); }
   .hero-intro { max-width: 500px; font-size: 14px; }
   .hero-art { height: 285px; }
   .hero-actions { margin-top: 25px; }

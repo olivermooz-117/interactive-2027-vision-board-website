@@ -6,7 +6,7 @@ An interactive, responsive 2027 vision board built with vanilla HTML, CSS, and J
 
 ## Features
 
-- Six starter themes: career, AI / machine learning, portfolio, financial growth, global opportunity, and personal growth.
+- Six starter themes: career, AI / machine learning, portfolio, financial growth, health and wellbeing, and travel / adventure.
 - Edit each theme, future scene, affirmation, and next step.
 - Mark milestones as complete and track progress across the board.
 - Reorder cards with drag-and-drop or the up / down controls.
@@ -15,7 +15,8 @@ An interactive, responsive 2027 vision board built with vanilla HTML, CSS, and J
 - Import a previous JSON backup, including saved card order, completion state, text, and custom photos.
 - Reset the board to the original six starter cards with a confirmation step.
 - Upload a personal photo for any vision card; images are resized before being saved locally.
-- Download a 1080 × 1920 PNG phone wallpaper based on your current board.
+- Download a 1080 × 1920 PNG phone wallpaper with a clear lock-screen clock area.
+- Download a separate 1080 × 1350 (4:5) PNG social image for Instagram and LinkedIn.
 - Start with suggested January milestones, then plan monthly milestones for each vision goal, mark them complete, or remove them.
 - View monthly activity analytics, completion rates, and progress by goal.
 - Review a timeline inside each goal card and filter the full roadmap by month.
@@ -53,11 +54,12 @@ Open the folder in VS Code and use the Live Server extension, or open `index.htm
 6. Select the download icon in the top-right corner to export a JSON backup.
 7. Select the import icon to restore a previously exported JSON backup, including its card order, completion state, text, and embedded custom photos.
 8. Select **EDIT** on a card to upload your own JPG, PNG, or WebP photo, or restore its original photo.
-9. Select the phone icon in the top-right corner to download a 1080 × 1920 PNG wallpaper.
-10. Select the reset icon to restore all six starter cards. This replaces current edits and progress; export a backup first if you want to keep them.
-11. Use the Monthly planner to add month-specific milestones to each goal, mark them complete, or remove them.
-12. Review the Analytics section for monthly completion and progress by goal.
-13. Select **Share portfolio** to create a read-only link. The link includes goal text and milestones, but not photos uploaded from your device. Anyone with the link can view its contents.
+9. Select the phone icon to download a 1080 × 1920 (9:16) phone wallpaper.
+10. Select the 4:5 image icon to download a 1080 × 1350 PNG for social sharing.
+11. Select the reset icon to restore all six starter cards. This replaces current edits and progress; export a backup first if you want to keep them.
+12. Use the Monthly planner to add month-specific milestones to each goal, mark them complete, or remove them.
+13. Review the Analytics section for monthly completion and progress by goal.
+14. Select **Share portfolio** to create a read-only link. The link includes goal text and milestones, but not photos uploaded from your device. Anyone with the link can view its contents.
 
 Photo uploads and edits are saved in the current browser's local storage. They are not automatically synced to other devices or included in the public GitHub Pages site. To move your board to another browser, export a JSON backup from the first browser and import that file in the second browser.
 
@@ -141,7 +143,7 @@ The app continues to work without a Supabase account. Local browser storage rema
 2. Run `supabase/schema.sql` in the Supabase SQL Editor. It creates a per-user snapshot table and enables Row Level Security policies that restrict every operation to `auth.uid() = user_id`.
 3. Edit `supabase-config.js` and set `url` to your project URL and `anonKey` to the public anon/publishable key.
 4. Commit the configured file and deploy the site. The public anon/publishable key is designed for browser clients when RLS is correctly configured; **never use or publish the service-role key**.
-5. Use the **Log in** or **Sign up** buttons in the top-right corner. Confirm the email address if email confirmation is enabled. Use **Save to cloud** on the device with the current board, then log in on another device and choose **Restore from cloud**.
+5. Use **Log in** in the top-right corner with the owner's existing account. Use **Save to cloud** on the device with the current board, then log in on another device and choose **Restore from cloud**.
 
 Cloud sync stores one JSON snapshot per account, including the six goals (and their milestones) plus the weekly action log and reflections. Save and restore are explicit user actions; there is no automatic background synchronisation. Large embedded photos can make a snapshot too large, so keep custom images compressed. Anyone with access to your account can access its cloud snapshot. Use a strong unique password and keep your email account secure.
 
@@ -187,9 +189,9 @@ npm run test:accessibility
 npm run test:report
 ```
 
-Commit `package.json` and `package-lock.json` together. GitHub Actions runs the suite on pushes and pull requests to `main`. The accessibility run attaches a complete axe JSON report and currently blocks critical violations; review all other findings in the report and progressively reduce them.
+Commit `package.json` and `package-lock.json` together. GitHub Actions runs the suite on pushes and pull requests to `main`. The accessibility run attaches an axe JSON report and fails on serious or critical accessibility violations.
 
 ### Live authentication checks
 
-Automated authentication tests use a mock Supabase client. Separately test real registration, email confirmation, password recovery, login, logout, and cloud snapshot ownership using a dedicated test account. Do not use a personal production account for destructive restore or reset tests.
+Automated authentication tests use a mock Supabase client. Separately test the owner's email confirmation status, password recovery, login, logout, and cloud snapshot ownership using a dedicated test account. Public registration is disabled for the owner-only deployment. Do not use a personal production account for destructive restore or reset tests.
 
